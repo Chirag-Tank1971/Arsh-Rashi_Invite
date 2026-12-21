@@ -72,6 +72,13 @@ export interface WeddingConfig {
   monogram: string;
   /** Monogram logo in /public, shown on the door seal and at the end */
   logo: string;
+  /**
+   * The printed invitation card (in /public), shown in the hero as an ancient scroll
+   * that unrolls when the doors open. `alt` should repeat the card's wording.
+   */
+  heroCard?: { src: string; width: number; height: number; alt: string };
+  /** The oval #RAabta emblem (transparent, in /public), hung as a small charm from the scroll */
+  emblem?: { src: string; width: number; height: number };
   invocation: string;
   /** Ganesh mantra shown at the start, one entry per line. Empty list hides it. */
   mantra: string[];
@@ -104,6 +111,14 @@ export const wedding: WeddingConfig = {
   joiner: "with",
   monogram: "RA",
   logo: "/raabta-logo.webp",
+  // cut out from assets-source/raabta-emblem.jpg; the same emblem is on the link preview (public/preview.jpg)
+  emblem: { src: "/emblem.webp", width: 300, height: 464 },
+  heroCard: {
+    src: "/hero-card.webp",
+    width: 1080,
+    height: 2340,
+    alt: "Shri Ganeshaya Namah. Vakratunda Mahakaya Suryakoti Samaprabha, Nirvighnam Kuru Me Deva Sarva-Karyeshu Sarvada. With the blessings of Smt. Veena Sehpal & Late Sh. Ramesh Sehpal, Bhavna & Atul Sehpal solicit your gracious presence & blessings at the Wedding Ceremony of their daughter Rashi with Arsh (son of Meghna & Sanjay Muradia). Saturday, 20th February 2027, 8:30 pm onwards. Venue: AKM Resorts, Patiala Road, Zirakpur. #RAabta. The card is framed by watercolour palm leaves, monstera and pampas grass, with the RA monogram at the top.",
+  },
 
   invocation: "॥ श्री गणेशाय नमः ॥",
   mantra: [
@@ -147,16 +162,12 @@ export const wedding: WeddingConfig = {
       hosts: "Khushi & Aadit",
       closingLine: "Let's paint the day in joy!",
       dressCode: "Turkish Chic",
-      // The card picture has its own date and venue printed on it (8 Nov 2027, Amritsar),
-      // which differ from the details above. Replace it with a corrected card before sharing.
       image: {
-        src: "/mehendi-card-tall.webp",
-        width: 852,
-        height: 1846,
-        // the hanging and floor lanterns in the picture
-        glows: [[10, 26.5, 24], [25.2, 21.7, 18], [22.3, 70.7, 14], [17.4, 73.6, 10], [29.6, 74.3, 11]],
-        background: "#f4dfc0",
-        alt: "Mehendi invitation card. You are cordially invited to celebrate Rashi & Arsh's Mehendi. A night of colours, culture and celebration as we adorn our hands with love and joy! Join us for a Turkish Themed Mehendi. Saturday, 8th November 2027, 7:00 PM onwards, The Grand Ballroom, The Luxury Hotel, Amritsar. With love, Khushi & Aadit. Let's paint the night in joy! Dress code: Turkish Chic.",
+        src: "/events/mehendi-watercolour.webp",
+        width: 1080,
+        height: 2340,
+        background: "#fbf4e9",
+        alt: "You are invited to celebrate Rashi & Arsh's Turkish Mehendi. A night of colours, culture and celebration as we adorn our hands with love and joy! Friday, 19 February 2027, 7 PM onwards. Plaza Lawn at Park Plaza, Zirakpur. Dress code: Turkish Chic. Watercolour flowers and a glowing Turkish lantern beside the waterfront.",
       },
     },
     {
@@ -172,6 +183,13 @@ export const wedding: WeddingConfig = {
       tagline: "An evening of music, dance and a little filmi drama",
       closingLine: "Bring your best moves!",
       dressCode: "Cocktail glam",
+      image: {
+        src: "/events/cocktail-watercolour.webp",
+        width: 1080,
+        height: 2340,
+        background: "#fbf4e9",
+        alt: "You are invited to celebrate Rashi & Arsh's Cocktail Night. Raise a glass to love, laughter and a night of dancing! Friday, 19 February 2027. SOHO Gardens, Panchkula. With love, Khushi & Aadit. Watercolour blue and pink flowers, fairy lights and cocktail glasses.",
+      },
     },
     {
       name: "Haldi",
@@ -186,6 +204,13 @@ export const wedding: WeddingConfig = {
       tagline: "A sunny morning of turmeric, laughter and blessings for the couple",
       closingLine: "Come ready to turn a little golden!",
       dressCode: "Shades of yellow",
+      image: {
+        src: "/events/haldi-watercolour.webp",
+        width: 1080,
+        height: 2340,
+        background: "#fbf4e9",
+        alt: "You are invited to celebrate Rashi & Arsh's Haldi. A little sunshine, a splash of yellow and a whole lot of love! Saturday, 20 February 2027. Poolside, Holiday Inn, Zirakpur. With love, Khushi & Aadit. Watercolour yellow marigold flowers and a swing draped in yellow fabric beside a pool.",
+      },
     },
     {
       name: "Wedding",
@@ -202,6 +227,13 @@ export const wedding: WeddingConfig = {
       dressCode: "Indian traditional",
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
       schedule: [],
+      image: {
+        src: "/events/wedding-watercolour.webp",
+        width: 1080,
+        height: 2340,
+        background: "#fbf4e9",
+        alt: "You are invited to celebrate Rashi & Arsh's Wedding. With your blessings, we begin a lifetime of love together. Saturday, 20 February 2027. AKM. With love, Khushi & Aadit. Watercolour roses frame a bride and groom sitting together under a floral mandap.",
+      },
     },
   ],
 
@@ -210,13 +242,13 @@ export const wedding: WeddingConfig = {
 
   rsvp: {
     // WhatsApp number with country code, digits only, e.g. "919876543210"
-    whatsapp: "[RSVP WhatsApp number]",
+    whatsapp: "", // RSVP section turned off; put a number back here to show it again
     // Names and numbers shown under the form for guests who prefer to call
     replyBy: "",
   },
 
   closing: {
-    from: "The Sehgal & Muradia Families",
+    from: "Sehgal’s\nKapur’s",
     hashtag: "#RAabta",
   },
 
@@ -235,6 +267,6 @@ export const wedding: WeddingConfig = {
     rsvp: { src: "/seams/tassel.webp", width: 1400, height: 550, motion: "sway" },
   },
 
-  music: "",
+  music: "/music/leja.mp3", // "Leja" – Lost Stories & Jai Dhir
   previewImage: "/preview.jpg",
 };

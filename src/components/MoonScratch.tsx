@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { emit } from "@/lib/invite";
+import { haptic } from "@/lib/sfx";
 import Countdown from "./Countdown";
 
 /** A moon drawn on canvas; scratching it away shows the date in a daytime sky. */
@@ -76,6 +77,7 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
       finished = true;
       setDone(true);
       emit("petals", 50);
+      emit("date"); // the bell and a celebratory buzz (see Sfx.tsx)
     };
     const pos = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
@@ -115,7 +117,10 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
       const p = pos(e);
       scratch(last, p);
       last = p;
-      if (++moves % 8 === 0) check();
+      if (++moves % 8 === 0) {
+        haptic(4); // a faint grain under the finger while scratching
+        check();
+      }
     };
     const up = () => {
       if (drawing) {

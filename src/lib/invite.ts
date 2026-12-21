@@ -82,7 +82,7 @@ export function icsFile(ev: WeddingEvent, couple: string, now: Date) {
 }
 
 /* --- tiny event bus between the client pieces (doors → music, petals) --- */
-type InviteEvent = "open" | "petals";
+type InviteEvent = "open" | "petals" | "date";
 export const emit = (name: InviteEvent, detail?: number) =>
   window.dispatchEvent(new CustomEvent(`invite:${name}`, { detail }));
 export function on(name: InviteEvent, fn: (detail?: number) => void) {

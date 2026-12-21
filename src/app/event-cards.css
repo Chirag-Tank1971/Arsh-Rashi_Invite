@@ -202,7 +202,7 @@
 .card-picture {
   --btn-bg: #8b1a2b; --btn-ink: #fdf1dc;
   background: var(--pic-bg);
-  display: flex !important; justify-content: center; align-items: stretch;
+  display: flex !important; flex-direction: column; align-items: center;
 }
 .card-picture::before {
   content: ""; position: absolute; inset: -40px; z-index: -1;
@@ -212,14 +212,22 @@
 .picture-frame {
   position: relative; width: 100%; height: 100svh; margin-inline: auto;
   container: picture / size;
+  background: var(--pic-bg); /* the paper the painting's faded foot melts into */
 }
 .picture-card {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 45%;
+  /* the painting's foot melts into the paper band below, which holds the buttons */
+  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent);
+          mask-image: linear-gradient(to bottom, #000 90%, transparent);
 }
+/* The buttons get their own band of the card's paper under the painting, so they cover none of it.
+   Its bottom padding is the page's faded edge, where the next hanging painting overlaps. */
 .picture-actions {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--seam) + .8rem); /* above the faded bottom edge and the hanging seam art */
-  display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: 0 1rem;
+  position: relative; width: 100%; margin-top: -1px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem;
+  padding: .4rem 1rem calc(var(--seam) + 1.2rem);
+  background: var(--pic-bg);
 }
 .picture-actions .btn {
   color: #5c1a2b; background: rgba(255, 248, 236, .92); border-color: #b8862f;
@@ -232,6 +240,8 @@
 }
 @media (min-width: 40rem) {
   .picture-frame { width: min(100%, calc(100svh * var(--pic-aspect))); box-shadow: 0 0 60px rgba(60, 20, 30, .35); }
+  /* the hanging art between pages is larger here and spills further up: keep the buttons clear of it */
+  .picture-actions { width: min(100%, calc(100svh * var(--pic-aspect))); padding-bottom: calc(var(--seam) + 7rem); }
 }
 
 /* ---------------- Seams: no hard cuts between pages ----------------
