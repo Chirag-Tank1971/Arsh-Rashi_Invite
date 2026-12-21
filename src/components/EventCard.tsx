@@ -37,6 +37,9 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
   const headingId = `event-${index}`;
 
   if (ev.image) {
+    // the paper colour laid over each line of the card's text (read here: in the .map callback
+    // below, TypeScript no longer knows ev.image is set)
+    const paper = ev.image.paper ?? ev.image.background ?? "#fbf4e9";
     // A finished card picture fills the page; the same picture, blurred, fills the sides on wide screens.
     return (
       <section
@@ -85,7 +88,7 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                   {
                     "--t": (t - 0.5) / 100, "--b": (b + 0.5) / 100,
                     "--l": (l - 2) / 100, "--r": (r + 2) / 100,
-                    "--i": i, "--paper": ev.image.paper ?? ev.image.background ?? "#fbf4e9",
+                    "--i": i, "--paper": paper,
                   } as React.CSSProperties
                 }
               />
