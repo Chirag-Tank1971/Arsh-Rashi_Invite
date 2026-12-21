@@ -31,7 +31,8 @@ export default function Countdown({ to }: { to: string }) {
     <div className="countdown" role="timer" aria-label="Time until the wedding">
       {units.map(([n, label]) => (
         <div key={label}>
-          <b>{n}</b>
+          {/* keyed by value, so each new number mounts and plays its tick */}
+          <b key={n}>{n}</b>
           <span>{label}</span>
         </div>
       ))}

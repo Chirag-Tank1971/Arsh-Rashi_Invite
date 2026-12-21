@@ -236,10 +236,230 @@
   box-shadow: 0 3px 10px rgba(60, 20, 30, .14);
 }
 .picture-actions .btn-solid { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+
+/* the picture and what is laid on it (glows, painting layer, line covers, sheen).
+   --hi: the height the picture is drawn at (object-fit: cover), for placing things on it */
+.picture-art { position: absolute; inset: 0; --hi: max(100cqh, 100cqw / var(--pic-aspect)); }
+
+/* ---- the card's text is written in, line by line ----
+   Each line of the picture's text (image.lines in wedding.ts, % of the picture) is covered by
+   the card's own paper colour, placed with the same cover/contain maths as .picture-actions.
+   Once the text is on screen (ScrollFx: data-read) each cover is wiped away left to right, so
+   the line appears as if written. Without JavaScript or with reduced motion: no covers at all. */
+.picture-line { display: none; }
+html[data-fx-ready] .picture-line {
+  --wi: calc(var(--hi) * var(--pic-aspect));
+  display: block; position: absolute; pointer-events: none;
+  top: calc((100cqh - var(--hi)) * .45 + var(--hi) * var(--t));
+  height: calc(var(--hi) * (var(--b) - var(--t)));
+  left: calc((100cqw - var(--wi)) * .5 + var(--wi) * var(--l));
+  width: calc(var(--wi) * (var(--r) - var(--l)));
+  background: var(--paper);
+  /* a soft-edged wipe: the mask slides from opaque to clear */
+  -webkit-mask: linear-gradient(90deg, transparent 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
+          mask: linear-gradient(90deg, transparent 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
+}
+html[data-fx-ready] .card-picture[data-read] .picture-line {
+  animation: line-write 1.15s cubic-bezier(.45, .05, .3, 1) calc(.1s + var(--i) * .3s) forwards;
+}
+@keyframes line-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+/* ---- a band of warm light sweeps across the card: once when written, again on hover ---- */
+.picture-sheen {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .95) 50%, transparent 62%) 100% 0 / 300% 100% no-repeat;
+}
+html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-pass 2s ease-in-out 3.2s both; }
+@keyframes sheen-pass { from { opacity: 1; background-position: 100% 0; } to { opacity: 1; background-position: 0 0; } }
+@keyframes sheen-hover { from { opacity: 1; background-position: 100% 0; } to { opacity: 1; background-position: 0 0; } }
+
+/* ---- hover (mouse only): the card tilts toward the pointer, lifts, and catches the light ---- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .picture-frame { perspective: 1600px; }
+  .picture-art { transition: transform .8s cubic-bezier(.2, .7, .3, 1); }
+  .picture-frame:hover .picture-art {
+    transform: rotateX(calc((.5 - var(--my, .5)) * 3deg)) rotateY(calc((var(--mx, .5) - .5) * 4deg)) scale(1.025);
+  }
+  /* a soft glare that follows the pointer */
+  .picture-art::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+    background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), rgba(255, 248, 228, .7), transparent 42%);
+    transition: opacity .6s ease;
+  }
+  .picture-frame:hover .picture-art::after { opacity: 1; }
+  html[data-fx-ready] .card-picture .picture-frame:hover .picture-sheen { animation: sheen-hover 1.5s ease-in-out both; }
+  .picture-frame:hover .picture-glow { filter: brightness(1.35); }
+}
+
+/* ---- the buttons: lift, and a glint runs across on hover ---- */
+.picture-actions .btn {
+  position: relative; overflow: hidden;
+  transition: transform .3s cubic-bezier(.2, .7, .3, 1), box-shadow .3s ease, background-color .2s, color .2s;
+}
+.picture-actions .btn::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%) 100% 0 / 300% 100% no-repeat;
+  transition: background-position .8s ease;
+}
+@media (hover: hover) {
+  .picture-actions .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(60, 20, 30, .24); }
+  .picture-actions .btn:hover::after { background-position: 0 0; }
+}
+.picture-actions .btn:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
+
+/* ================= card scenes (components/CardScene.tsx) =================
+   The painting at the foot of the card (image.scene in wedding.ts) becomes a layer of its own,
+   placed exactly over the picture. The picture underneath is cut off just below the paper, so
+   the painting can bleed in like watercolour (data-paint), and it drifts a little against the
+   text as the page scrolls (--p from ScrollFx). Only with ScrollFx running (data-fx-ready):
+   otherwise the picture shows as painted. Looping details pause off screen (data-idle). */
+.picture-scene { display: none; }
+html[data-fx-ready] .picture-scene {
+  --wi: calc(var(--hi) * var(--pic-aspect));
+  display: block; position: absolute; pointer-events: none; overflow: clip;
+  width: var(--wi); height: var(--hi);
+  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
+}
+/* blank paper (not the blurred backdrop) where the painting has yet to bleed in */
+html[data-fx-ready] .has-scene .picture-art { background: var(--pic-bg); }
+/* the picture itself stops a little below where the painting begins */
+html[data-fx-ready] .has-scene .picture-card {
+  clip-path: inset(0 0 calc(100cqh - (100cqh - var(--hi)) * .45 - var(--hi) * (var(--scene-top) + 3) / 100) 0);
+}
+.scene-paint {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--scene-top) * 1%);
+  container-type: size; /* its pieces line up with the picture in cqw / cqh */
+  background: var(--pic) 50% 100% / 100% auto no-repeat;
+  /* drifts against the text: a little low as it enters, a little high as it leaves;
+     scaled from the top so its foot never lifts off the picture's edge */
+  transform-origin: 50% 0;
+  transform: translateY(calc((.5 - var(--p, .5)) * 5%)) scale(1.07);
+  /* two masks: its top edge fades into the paper; the second rises from the foot to paint it in */
+  -webkit-mask: linear-gradient(transparent, #000 8%), linear-gradient(to top, #000 45%, transparent 55%) 0 0 / 100% 300% no-repeat;
+  -webkit-mask-composite: source-in;
+          mask: linear-gradient(transparent, #000 8%), linear-gradient(to top, #000 45%, transparent 55%) 0 0 / 100% 300% no-repeat;
+          mask-composite: intersect;
+}
+html[data-fx-ready] .has-scene:not([data-idle]) .scene-paint { will-change: transform; }
+html[data-fx-ready] .has-scene[data-paint] .scene-paint { animation: paint-bleed 2.6s cubic-bezier(.35, .1, .25, 1) forwards; }
+@keyframes paint-bleed { to { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
+
+/* ---- pieces of the painting that move: water that flows, flowers that sway ----
+   A copy of that part of the picture, exactly over it (the layer's background is the picture
+   drawn 100cqw wide and sitting on the layer's foot; --x and --ty are the piece's place in it),
+   run through the card's own SVG filter (CardScene.tsx). Off screen the filter is dropped. */
+.sc-filters { position: absolute; width: 0; height: 0; }
+.sc-copy {
+  position: absolute;
+  background: var(--pic) no-repeat;
+  background-size: 100cqw auto;
+  background-position: calc(var(--x) * -1cqw) calc(100cqh - 100cqw / var(--pic-aspect) - var(--ty) * 1cqh);
+}
+.sc-copy.sc-own { background-size: 100% 100%; background-position: 0 0; } /* a picture of just this area */
+/* swaying flowers: soft edges, so the bending copy melts into the painting around it */
+.sc-sway {
+  -webkit-mask: linear-gradient(to right, #000 72%, transparent), linear-gradient(transparent, #000 14%, #000 82%, transparent);
+  -webkit-mask-composite: source-in;
+          mask: linear-gradient(to right, #000 72%, transparent), linear-gradient(transparent, #000 14%, #000 82%, transparent);
+          mask-composite: intersect;
+}
+[data-idle] .sc-copy { filter: none !important; }
+
+/* ---- boats lifted out of the painting: they float along and rock on the swell ---- */
+.sc-boat {
+  position: absolute; background: no-repeat 0 0 / 100% 100%;
+  animation: boat-drift var(--dur) ease-in-out calc(var(--i) * -7s) infinite alternate,
+             boat-bob 3.4s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+@keyframes boat-drift { from { translate: 0 0; } to { translate: calc(var(--drift) * 1cqw) 0; } }
+@keyframes boat-bob { from { transform: translateY(0) rotate(-.7deg); } to { transform: translateY(-7%) rotate(.7deg); } }
+
+/* water: two sets of fine horizontal glints sliding at different speeds shimmer like ripples */
+.sc-water {
+  position: absolute; mix-blend-mode: soft-light;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 6px, rgba(255, 255, 255, .8) 7px, transparent 9px 15px),
+    repeating-linear-gradient(180deg, transparent 0 10px, rgba(255, 248, 215, .65) 11px, transparent 13px 21px);
+  -webkit-mask: radial-gradient(closest-side, #000 50%, transparent);
+          mask: radial-gradient(closest-side, #000 50%, transparent);
+  animation: water-glint 6s linear infinite, water-breathe 3.2s ease-in-out infinite alternate;
+}
+@keyframes water-glint { to { background-position: 0 45px, 0 -63px; } }
+@keyframes water-breathe { from { opacity: .55; } to { opacity: 1; } }
+
+/* lights: fairy bulbs blink, lamps breathe, fire flickers */
+.sc-light { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; }
+.sc-k-light {
+  background: radial-gradient(circle, rgba(255, 247, 205, 1) 0 9%, rgba(255, 206, 110, .6) 24%, transparent 62%);
+  animation: sc-blink 1.7s ease-in-out calc(var(--i) * -.53s) infinite alternate;
+}
+.sc-k-lamp {
+  background: radial-gradient(circle, rgba(255, 222, 150, .6) 0 14%, rgba(255, 168, 80, .26) 40%, transparent 68%);
+  animation: sc-breathe 3.4s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+.sc-k-fire {
+  background: radial-gradient(circle, rgba(255, 216, 120, .8) 0 12%, rgba(255, 140, 40, .38) 34%, transparent 66%);
+  animation: sc-flicker .85s ease-in-out infinite alternate;
+}
+@keyframes sc-blink { from { opacity: .2; scale: .65; } to { opacity: 1; scale: 1.1; } }
+@keyframes sc-breathe { from { opacity: .55; scale: .92; } to { opacity: 1; scale: 1.06; } }
+@keyframes sc-flicker {
+  0% { opacity: .7; scale: .94; } 35% { opacity: 1; scale: 1.06; }
+  60% { opacity: .78; scale: .98; } 100% { opacity: .95; scale: 1.03; }
+}
+
+/* things that rise: champagne bubbles, havan embers, steam off the tea */
+.sc-rise { position: absolute; container-type: size; }
+.sc-rise i {
+  position: absolute; bottom: 0; display: block; border-radius: 50%; opacity: 0;
+  animation: sc-rise var(--dur) linear var(--dl) infinite;
+}
+@keyframes sc-rise {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: .9; }
+  80% { opacity: .8; }
+  100% { opacity: 0; translate: calc(var(--sway) * 1cqw) -100cqh; }
+}
+.sc-k-bubbles i {
+  width: clamp(2px, 7cqh, 5px); aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 35%, #fff, rgba(255, 255, 255, .45) 60%, transparent 72%);
+}
+.sc-k-embers i {
+  width: clamp(2px, 3cqh, 4px); aspect-ratio: 1; background: #ffd27a;
+  box-shadow: 0 0 4px 1px rgba(255, 140, 40, .8);
+}
+.sc-k-steam i {
+  width: 70cqw; height: 45cqh; margin-left: -35cqw;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .6), transparent);
+  animation-name: sc-steam; animation-timing-function: ease-out;
+}
+@keyframes sc-steam {
+  0% { opacity: 0; translate: 0 10cqh; scale: .5; }
+  30% { opacity: .75; }
+  100% { opacity: 0; translate: calc(var(--sway) * 2cqw) -60cqh; scale: 1.5; }
+}
+
+/* petals drifting down across the painting, turning as they fall */
+.sc-petals { position: absolute; inset: 0; container-type: size; }
+.sc-petals i {
+  position: absolute; top: 0; display: block;
+  width: calc(2.4cqw * var(--sz)); aspect-ratio: 1 / .7; border-radius: 80% 0 80% 0;
+  background: radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--petal) 50%, white), var(--petal) 70%);
+  opacity: 0;
+  animation: sc-petal var(--dur) linear var(--dl) infinite;
+}
+@keyframes sc-petal {
+  0% { opacity: 0; translate: 0 -4cqh; rotate: 0deg; }
+  10% { opacity: .9; }
+  50% { translate: calc(var(--dx) * .5cqw + 3cqw) 48cqh; rotate: 210deg; }
+  85% { opacity: .85; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) 100cqh; rotate: 420deg; }
+}
+
 /* Screens narrower than the card's shape: fit to width so no text is cut; the blur fills the thin bands. */
 @container picture (max-aspect-ratio: 0.46) {
   .picture-card { object-fit: contain; }
-  .picture-actions { --hi: min(100cqh, 100cqw / var(--pic-aspect)); }
+  .picture-actions, .picture-art { --hi: min(100cqh, 100cqw / var(--pic-aspect)); }
 }
 @media (min-width: 40rem) {
   .picture-frame { width: min(100%, calc(100svh * var(--pic-aspect))); box-shadow: 0 0 60px rgba(60, 20, 30, .35); }

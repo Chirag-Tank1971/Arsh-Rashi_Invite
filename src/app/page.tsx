@@ -14,6 +14,9 @@ import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
 import SmoothScroll from "@/components/SmoothScroll";
 import Sfx from "@/components/Sfx";
+import { LinesOfWords, Signature, Words } from "@/components/TextFx";
+import SkyLanterns from "@/components/SkyLanterns";
+import ScrollThread from "@/components/ScrollThread";
 
 export default function Invitation() {
   const couple = `${W.first} & ${W.second}`;
@@ -29,7 +32,7 @@ export default function Invitation() {
             <h1 className="names sr-only" tabIndex={-1}>
               {W.first} {W.joiner} {W.second}
             </h1>
-            <HeroScroll card={W.heroCard} charm={W.emblem} />
+            <HeroScroll text={W.heroCard.text} monogram={W.monogram} charm={W.emblem} />
             <p className="scroll-cue" aria-hidden="true">
               Scroll to begin
               <span />
@@ -81,20 +84,19 @@ export default function Invitation() {
         <Seam art={W.seams.invitation} />
 
         <section className="scene blessing" data-sky="night">
-          <p className="shloka" lang="sa">
-            {W.blessing.sanskrit.map((line, i) => (
-              <span key={i}>
-                {line}
-                <br />
-              </span>
-            ))}
+          <p className="shloka fx-shine" lang="sa">
+            <LinesOfWords lines={W.blessing.sanskrit} />
           </p>
-          <p className="shloka-en">{W.blessing.english}</p>
+          <p className="shloka-en fx-soft">
+            <Words text={W.blessing.english} />
+          </p>
         </section>
         <Seam art={W.seams.blessing} />
 
         <section className="scene moon" data-sky="night">
-          <h2 className="display moon-title">Scratch the heart to reveal the date</h2>
+          <h2 className="display moon-title fx-shine">
+            <Words text="Scratch the heart to reveal the date" />
+          </h2>
           <MoonScratch dateText={W.dateText} countdownTo={W.countdownTo} />
         </section>
         <Seam art={W.seams.moon} />
@@ -108,7 +110,9 @@ export default function Invitation() {
 
         {W.gallery.length > 0 && (
           <section className="scene gallery" data-sky="day">
-            <h2 className="display section-title">Moments</h2>
+            <h2 className="display section-title fx-shine">
+              <Words text="Moments" />
+            </h2>
             <div className="gallery-strip">
               {W.gallery.map((g) => (
                 <figure key={g.src}>
@@ -122,7 +126,9 @@ export default function Invitation() {
 
         {W.rsvp.whatsapp && (
           <section className="scene rsvp" data-sky="gold">
-            <h2 className="display section-title">Will you join us?</h2>
+            <h2 className="display section-title fx-shine">
+              <Words text="Will you join us?" />
+            </h2>
             <Rsvp
               whatsapp={W.rsvp.whatsapp}
               replyBy={W.rsvp.replyBy}
@@ -137,14 +143,20 @@ export default function Invitation() {
           {W.logo && (
             <Image className="closing-logo" src={W.logo} alt={`${couple} monogram, ${W.closing.hashtag}`} width={600} height={600} sizes="16rem" />
           )}
-          <p className="display closing-with">With love</p>
-          <p className="closing-from script">{W.closing.from}</p>
+          <p className="display closing-with fx-shine">
+            <Words text="With love" />
+          </p>
+          <p className="closing-from script">
+            <Signature text={W.closing.from} />
+          </p>
           {W.closing.hashtag && !W.logo && <p className="hashtag">{W.closing.hashtag}</p>}
+          <SkyLanterns />
           <Palace id="closing" />
           <Diyas />
         </section>
       </main>
 
+      <ScrollThread />
       {W.music && <MusicButton src={W.music} />}
       <Reveal />
       <ScrollFx />

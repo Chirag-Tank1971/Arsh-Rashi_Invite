@@ -23,8 +23,8 @@ fs.mkdirSync(out, { recursive: true });
 const svgOf = (dataUrl) => Buffer.from(decodeURIComponent(dataUrl.slice(dataUrl.indexOf(",") + 1)));
 
 const jobs = [
-  ["heart-cover", svgOf(heartArt("cover")), 720, 720],
-  ["heart-sky", svgOf(heartArt("sky")), 720, 720],
+  ["heart-foil", svgOf(heartArt("cover")), 720, 720],
+  ["heart-card", svgOf(heartArt("sky")), 720, 720],
   // the door is drawn "slice" (cropped to fill), so render the whole 200×800 leaf
   ["door-left", Buffer.from(doorArt("left").replace('preserveAspectRatio="xMidYMid slice"', 'width="500" height="2000"')), 500, 2000],
   ["door-right", Buffer.from(doorArt("right").replace('preserveAspectRatio="xMidYMid slice"', 'width="500" height="2000"')), 500, 2000],

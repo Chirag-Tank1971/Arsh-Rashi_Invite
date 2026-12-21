@@ -1,57 +1,110 @@
-import { wash } from "./watercolor";
-
 /**
- * The scratch heart, painted as watercolour in SVG (the same recipe as the palaces in Decor.tsx):
- * each wash is a heart- or blob-shaped fill run through a filter that roughens its edge
- * (turbulence + displacement), pools pigment along that edge (the wash minus a blur of itself),
- * blotches it and adds paper grain (see lib/watercolor.ts).
+ * The scratch heart, drawn in SVG and rendered to images by scripts/paint-art.mjs.
  *
- * "cover" is the kumkum heart that gets scratched away (drawn into the canvas), "sky" the
- * pale wash under it that carries the date. Both are 100×100 and fill the same heart.
+ * "cover" is a gold-foil heart like a scratch card: polished foil (a banded metallic gradient)
+ * domed by specular lighting, a fine engraved sunburst, two engraved inner borders and a
+ * bevelled rim, with a brushed grain. "sky" is the ivory card under it that carries the date,
+ * with a soft blush and a fine double gold border. Both are 100×100 and fill the same heart.
  */
 
 /** The heart outline in a 100×100 box */
 export const HEART =
   "M50 93C22 73 3 55 3 33C3 16 15 5 29 5C39 5 46 11 50 20C54 11 61 5 71 5C85 5 97 16 97 33C97 55 78 73 50 93Z";
 
+/** The heart scaled about its middle, for inner borders */
+const inset = (k: number) => `transform="translate(50 48) scale(${k}) translate(-50 -48)"`;
+
+// the engraved sunburst: fine rays from the middle of the heart
+const RAYS = Array.from({ length: 60 }, (_, i) => {
+  const a = (i * 6 * Math.PI) / 180;
+  return `M50 46L${(50 + Math.cos(a) * 70).toFixed(2)} ${(46 + Math.sin(a) * 70).toFixed(2)}`;
+}).join("");
+
 const COVER = `
 <defs>
-  ${wash("a", 3, 4, 1.6, 0.5)}${wash("b", 11, 12, 2, 0.35, 0.7, 0.03)}${wash("c", 19, 14, 2.2, 0.4, 0.8, 0.028)}${wash("e", 27, 2.5, 0, 0)}
-  <clipPath id="h"><path d="${HEART}" transform="translate(50 49) scale(1.03) translate(-50 -49)"/></clipPath>
+  <!-- polished foil: bands of light and shade across the heart -->
+  <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f0d488"/>
+    <stop offset=".16" stop-color="#b17b26"/>
+    <stop offset=".34" stop-color="#f7dc95"/>
+    <stop offset=".5" stop-color="#a8721f"/>
+    <stop offset=".66" stop-color="#deb560"/>
+    <stop offset=".84" stop-color="#7f5014"/>
+    <stop offset="1" stop-color="#c0913f"/>
+  </linearGradient>
+  <!-- the dome's light and shade, laid over the foil -->
+  <radialGradient id="lit" cx=".3" cy=".26" r=".55">
+    <stop offset="0" stop-color="#fff0c0" stop-opacity=".75"/>
+    <stop offset=".5" stop-color="#ffe2a0" stop-opacity=".14"/>
+    <stop offset="1" stop-color="#fff3d0" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shade" cx=".62" cy=".78" r=".6">
+    <stop offset="0" stop-color="#4a2c05" stop-opacity="0"/>
+    <stop offset=".55" stop-color="#4a2c05" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#3a2204" stop-opacity=".5"/>
+  </radialGradient>
+  <!-- a soft dome: the heart lit from the top left -->
+  <filter id="dome" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b"/>
+    <feSpecularLighting in="b" surfaceScale="6" specularConstant=".85" specularExponent="16" lighting-color="#fff4d6" result="s">
+      <feDistantLight azimuth="225" elevation="50"/>
+    </feSpecularLighting>
+    <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+    <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".6"/>
+  </filter>
+  <!-- brushed grain, finer than the eye can count -->
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.4 .06" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .05  0 0 0 1.1 -.45"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+  <clipPath id="h"><path d="${HEART}"/></clipPath>
 </defs>
-<path d="${HEART}" fill="#b5304e" filter="url(#a)"/>
+<path d="${HEART}" fill="url(#foil)" filter="url(#dome)"/>
 <g clip-path="url(#h)">
-  <!-- light washes up in the lobes, pigment settling heavier towards the tip -->
-  <ellipse cx="30" cy="27" rx="25" ry="19" fill="#ef8a9d" opacity=".4" filter="url(#b)"/>
-  <ellipse cx="66" cy="24" rx="22" ry="16" fill="#e46e88" opacity=".3" filter="url(#c)"/>
-  <ellipse cx="47" cy="44" rx="30" ry="14" fill="#cf4766" opacity=".3" filter="url(#b)"/>
-  <ellipse cx="55" cy="72" rx="28" ry="18" fill="#7e1432" opacity=".42" filter="url(#c)"/>
-  <ellipse cx="82" cy="46" rx="13" ry="20" fill="#8f1a3a" opacity=".3" filter="url(#c)"/>
-  <ellipse cx="18" cy="44" rx="12" ry="14" fill="#9b2142" opacity=".22" filter="url(#b)"/>
-  <ellipse cx="28" cy="22" rx="11" ry="6" fill="#fff1ec" opacity=".32" filter="url(#b)" transform="rotate(-28 28 22)"/>
+  <path d="${HEART}" fill="#000" filter="url(#grain)" opacity=".28"/>
+  <!-- the sunburst, engraved: a dark cut with a lit edge beside it -->
+  <path d="${RAYS}" stroke="#6b4510" stroke-width=".2" opacity=".22"/>
+  <path d="${RAYS}" stroke="#fff6dc" stroke-width=".12" opacity=".22" transform="translate(.22 .22)"/>
+  <path d="${HEART}" fill="url(#shade)"/>
+  <path d="${HEART}" fill="url(#lit)"/>
 </g>
-<path d="${HEART}" fill="none" stroke="#d9a447" stroke-width="2" opacity=".9" filter="url(#e)"/>
-<g fill="#ffe2a0">
-  ${[[70, 24, 3], [24, 52, 2.3], [62, 60, 1.9], [80, 42, 1.5], [42, 34, 1.3]]
-    .map(([x, y, r]) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z"/>`)
-    .join("")}
-</g>`;
+<!-- two engraved inner borders -->
+<g fill="none">
+  <g transform="translate(.3 .3)"><path d="${HEART}" ${inset(0.86)} stroke="#fff3cf" stroke-width=".7" opacity=".7"/></g>
+  <path d="${HEART}" ${inset(0.86)} stroke="#7d5517" stroke-width=".55" opacity=".75"/>
+  <path d="${HEART}" ${inset(0.82)} stroke="#7d5517" stroke-width=".3" opacity=".55"/>
+</g>
+<!-- the bevelled rim: a dark outer edge, a bright inner one -->
+<path d="${HEART}" fill="none" stroke="#6e4610" stroke-width="1.4"/>
+<path d="${HEART}" ${inset(0.965)} fill="none" stroke="#fff0c4" stroke-width=".7" opacity=".8"/>`;
 
 const SKY = `
 <defs>
-  ${wash("a", 5, 4, 1, 0.15)}${wash("b", 13, 12, 1.8, 0.2, 0.8, 0.03)}${wash("c", 21, 14, 1.8, 0.2, 0.9, 0.028)}${wash("e", 29, 2.5, 0, 0)}
-  <clipPath id="h"><path d="${HEART}" transform="translate(50 49) scale(1.03) translate(-50 -49)"/></clipPath>
+  <radialGradient id="paper" cx=".5" cy=".42" r=".62">
+    <stop offset="0" stop-color="#fffbf3"/>
+    <stop offset=".65" stop-color="#fbefdc"/>
+    <stop offset="1" stop-color="#f1dcc0"/>
+  </radialGradient>
+  <radialGradient id="blush" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#f4b8c2" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#f4b8c2" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="tooth" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .28  0 0 0 .5 -.2"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
 </defs>
-<path d="${HEART}" fill="#fcf4e7" filter="url(#a)"/>
-<g clip-path="url(#h)">
-  <!-- a dawn wash: sky blue and lilac in the lobes, peach and rose melting in below -->
-  <ellipse cx="68" cy="25" rx="26" ry="18" fill="#9fc2ea" opacity=".58" filter="url(#b)"/>
-  <ellipse cx="30" cy="24" rx="20" ry="14" fill="#c7b2e6" opacity=".45" filter="url(#c)"/>
-  <ellipse cx="34" cy="60" rx="24" ry="16" fill="#f6bd94" opacity=".52" filter="url(#c)"/>
-  <ellipse cx="64" cy="64" rx="22" ry="15" fill="#f2aebd" opacity=".44" filter="url(#b)"/>
-  <ellipse cx="50" cy="44" rx="20" ry="11" fill="#fffaf1" opacity=".55" filter="url(#b)"/>
+<path d="${HEART}" fill="url(#paper)"/>
+<ellipse cx="50" cy="52" rx="34" ry="26" fill="url(#blush)"/>
+<path d="${HEART}" fill="#000" filter="url(#tooth)" opacity=".35"/>
+<!-- a fine double gold border, like a printed card -->
+<g fill="none" stroke="#c39a4a">
+  <path d="${HEART}" ${inset(0.88)} stroke-width=".7"/>
+  <path d="${HEART}" ${inset(0.84)} stroke-width=".3" opacity=".8"/>
 </g>
-<path d="${HEART}" fill="none" stroke="#d9a447" stroke-width="1.6" opacity=".85" filter="url(#e)"/>`;
+<path d="${HEART}" fill="none" stroke="#b8893a" stroke-width="1.2"/>`;
 /** A data: URL of the painted heart, usable as an <img>, a CSS background or a canvas source */
 export function heartArt(kind: "cover" | "sky") {
   // the cover is a touch larger, so the sky's ragged edge never peeks out from under it

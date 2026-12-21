@@ -25,11 +25,11 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
     let samples: number[] = []; // canvas pixel offsets inside the heart, for the "how much is scratched" check
     let scratched = false;
     const heart = new Path2D(HEART);
-    // the watercolour cover (lib/heartArt.ts, painted to public/art by scripts/paint-art.mjs);
-    // until it has loaded a plain kumkum heart keeps the date hidden
+    // the gold-foil cover (lib/heartArt.ts, rendered to public/art by scripts/paint-art.mjs);
+    // until it has loaded a plain gold heart keeps the date hidden
     const art = new Image();
     art.decoding = "async";
-    art.src = "/art/heart-cover.webp";
+    art.src = "/art/heart-foil.webp";
 
     const paint = () => {
       size = w.getBoundingClientRect().width;
@@ -42,7 +42,7 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
       if (art.complete && art.naturalWidth) {
         ctx.drawImage(art, 0, 0, 100, 100);
       } else {
-        ctx.fillStyle = "#b8304f";
+        ctx.fillStyle = "#c79a45"; // plain gold until the foil picture loads
         ctx.translate(50, 49);
         ctx.scale(1.035, 1.035);
         ctx.translate(-50, -49);
@@ -63,7 +63,8 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
       if (finished) return;
       finished = true;
       setDone(true);
-      emit("petals", 50);
+      const r = c.getBoundingClientRect();
+      emit("shower", r.top + r.height / 2); // petals burst from the heart, then rain down
       emit("date"); // the bell and a celebratory buzz (see Sfx.tsx)
     };
     const pos = (e: PointerEvent) => {
@@ -138,7 +139,7 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
     <>
       <div ref={wrap} className={`moon-wrap${done ? " done" : ""}`}>
         <div className="moon-under">
-          <p className="moon-date script">{dateText}</p>
+          <p className="moon-date script"><span className="fx-glint">{dateText}</span></p>
         </div>
         <canvas ref={canvas} className="moon-canvas" aria-hidden="true" />
       </div>

@@ -104,13 +104,79 @@ function Stars() {
   return <canvas ref={ref} className="stars" aria-hidden="true" />;
 }
 
+/* ---------- Moon and sun: "ek raat, ek subah" ----------
+   One night, one morning, told by scrolling: the moon rises behind the palace at the top of
+   the page, crosses the sky over the blessing and the heart, and sets; then the sun rises and
+   arcs over the functions, to set red behind the palace at the end. Each is placed by how far
+   down the page you are (on the element itself, so the page's styles are left alone). */
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+function Celestial() {
+  const moon = useRef<HTMLDivElement>(null);
+  const sun = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const m = moon.current;
+    const s = sun.current;
+    if (!m || !s) return;
+    let max = 1;
+    let queued = false;
+    // along a low arc: rising at the left, high in the middle, setting at the right
+    const place = (el: HTMLElement, u: number, alpha: number) => {
+      const c = clamp(u);
+      const x = 8 + 84 * c;
+      const y = 84 - 64 * Math.sin(Math.PI * c);
+      el.style.transform = `translate3d(${x.toFixed(2)}vw, ${y.toFixed(2)}vh, 0) translate(-50%, -50%)`;
+      el.style.opacity = alpha.toFixed(3);
+      return c;
+    };
+    const paint = () => {
+      queued = false;
+      const p = clamp(window.scrollY / max);
+      const mu = p / 0.55; // the moon has the first half of the page
+      place(m, mu, clamp((mu + 0.06) / 0.1) * clamp((1.02 - mu) / 0.12));
+      const su = (p - 0.48) / 0.52; // the sun the second
+      const c = place(s, su, clamp(su / 0.1));
+      s.style.setProperty("--dusk", clamp((c - 0.6) / 0.4).toFixed(3)); // reddens as it sets
+    };
+    const measure = () => {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      paint();
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    measure();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  return (
+    <>
+      <div ref={moon} className="celestial moon-orb" aria-hidden="true" />
+      <div ref={sun} className="celestial sun-orb" aria-hidden="true" />
+    </>
+  );
+}
+
 /* ---------- Marigold petals ---------- */
 
 type Petal = {
   x: number; y: number; vx: number; vy: number; term: number;
   r: number; vr: number; s: number; ph: number; col: string;
+  /** a gold spark instead of a petal: it glints and fades as `life` runs out */
+  life?: number;
 };
 const COLORS = ["#f28c28", "#ffb627", "#e8590c", "#c2185b", "#ffd166"];
+// the date shower adds roses to the marigolds
+const SHOWER = [...COLORS, "#e8899a", "#f4b6c2", "#d94f6e"];
 
 function Petals() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -150,8 +216,27 @@ function Petals() {
     const loop = () => {
       t += 0.02;
       ctx.clearRect(0, 0, w, h);
-      list = list.filter((p) => p.y < h + 30);
+      list = list.filter((p) => p.y < h + 30 && (p.life === undefined || p.life > 0));
       for (const p of list) {
+        if (p.life !== undefined) {
+          // spark: slows, sinks a little, twinkles out
+          p.life -= 0.016;
+          p.vx *= 0.94;
+          p.vy = p.vy * 0.94 + 0.05;
+          p.x += p.vx;
+          p.y += p.vy;
+          const a = Math.max(0, p.life) * (0.6 + 0.4 * Math.sin(t * 9 + p.ph));
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.col;
+          ctx.beginPath(); // a four-point star
+          ctx.moveTo(0, -p.s); ctx.quadraticCurveTo(0, 0, p.s, 0); ctx.quadraticCurveTo(0, 0, 0, p.s);
+          ctx.quadraticCurveTo(0, 0, -p.s, 0); ctx.quadraticCurveTo(0, 0, 0, -p.s);
+          ctx.fill();
+          ctx.restore();
+          continue;
+        }
         p.vy = Math.min(p.vy + 0.12, p.term);
         p.vx *= 0.985;
         p.x += p.vx + Math.sin(t + p.ph) * 0.6;
@@ -193,10 +278,31 @@ function Petals() {
       }, 1600);
     });
     const offPetals = on("petals", (n) => burst(n ?? 40));
+    // the date is revealed: petals and gold sparks burst out of the heart in a ring,
+    // then a shower of marigolds and roses rains down over the whole screen
+    const offShower = on("shower", (y) => {
+      const cy = y ?? h / 2;
+      for (let i = 0; i < 46; i++) {
+        const a = rand(0, 6.28), sp = rand(3, 8.5);
+        list.push({ ...make(true), x: w / 2 + Math.cos(a) * 30, y: cy + Math.sin(a) * 30, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.5, col: SHOWER[i % SHOWER.length] });
+      }
+      for (let i = 0; i < 34; i++) {
+        const a = rand(0, 6.28), sp = rand(2, 7);
+        list.push({ ...make(true), x: w / 2, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(2.5, 5), col: i % 3 ? "#ffe39a" : "#fff6d8", life: rand(0.8, 1.4) });
+      }
+      for (let k = 0; k < 7; k++)
+        timers.push(setTimeout(() => {
+          for (let i = 0; i < 13; i++)
+            list.push({ ...make(false), y: rand(-60, -10), vy: rand(1.2, 2.4), term: rand(1.6, 2.6), col: SHOWER[Math.floor(Math.random() * SHOWER.length)] });
+          kick();
+        }, 350 + k * 260));
+      kick();
+    });
     return () => {
       window.removeEventListener("resize", size);
       offOpen();
       offPetals();
+      offShower();
       clearInterval(ambientId);
       timers.forEach(clearTimeout);
       list = [];
@@ -210,6 +316,7 @@ export default function Backdrop() {
     <>
       <Sky />
       <Stars />
+      <Celestial />
       <Petals />
     </>
   );

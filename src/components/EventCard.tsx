@@ -3,6 +3,7 @@ import type { EventTheme, WeddingEvent } from "@/config/wedding";
 import { dayParts, formatTime, mapsUrl } from "@/lib/invite";
 import EventArt, { Divider, EventBackdrop } from "./EventArt";
 import CalendarButton from "./CalendarButton";
+import CardScene from "./CardScene";
 
 const Icon = {
   calendar: (
@@ -39,7 +40,7 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
     // A finished card picture fills the page; the same picture, blurred, fills the sides on wide screens.
     return (
       <section
-        className="scene card card-picture"
+        className={`scene card card-picture${ev.image.scene ? " has-scene" : ""}`}
         data-sky={SKY[ev.theme]}
         aria-labelledby={headingId}
         style={
@@ -47,6 +48,7 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
             "--pic-bg": ev.image.background ?? "#f4dfc0",
             "--pic": `url(${ev.image.src})`,
             "--pic-aspect": ev.image.width / ev.image.height,
+            "--scene-top": ev.image.scene?.top,
           } as React.CSSProperties
         }
       >
@@ -54,22 +56,42 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
           {ev.name}
         </h2>
         <div className="picture-frame">
-          <Image
-            className="picture-card"
-            src={ev.image.src}
-            width={ev.image.width}
-            height={ev.image.height}
-            alt={ev.image.alt}
-            sizes="(max-width: 40rem) 100vw, 50svh"
-          />
-          {ev.image.glows?.map(([x, y, size], i) => (
-            <span
-              key={i}
-              className="picture-glow"
-              aria-hidden="true"
-              style={{ "--x": `${x}%`, "--y": `${y}%`, "--s": `${size}%`, "--i": i } as React.CSSProperties}
+          {/* the picture and everything laid on it move together (hover zoom and tilt) */}
+          <div className="picture-art">
+            <Image
+              className="picture-card"
+              src={ev.image.src}
+              width={ev.image.width}
+              height={ev.image.height}
+              alt={ev.image.alt}
+              sizes="(max-width: 40rem) 100vw, 50svh"
             />
-          ))}
+            {ev.image.glows?.map(([x, y, size], i) => (
+              <span
+                key={i}
+                className="picture-glow"
+                aria-hidden="true"
+                style={{ "--x": `${x}%`, "--y": `${y}%`, "--s": `${size}%`, "--i": i } as React.CSSProperties}
+              />
+            ))}
+            {ev.image.scene && <CardScene scene={ev.image.scene} uid={`ev${index}`} />}
+            {/* paper over each line of the card's text, wiped away line by line as if written in */}
+            {ev.image.lines?.map(([t, b, l, r], i) => (
+              <span
+                key={`l${i}`}
+                className="picture-line"
+                aria-hidden="true"
+                style={
+                  {
+                    "--t": (t - 0.5) / 100, "--b": (b + 0.5) / 100,
+                    "--l": (l - 2) / 100, "--r": (r + 2) / 100,
+                    "--i": i, "--paper": ev.image.paper ?? ev.image.background ?? "#fbf4e9",
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+            <span className="picture-sheen" aria-hidden="true" />
+          </div>
           {/* in the card's own blank paper, between the details and the painting */}
           <div
             className="picture-actions"

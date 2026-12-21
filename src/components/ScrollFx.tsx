@@ -26,6 +26,31 @@ export default function ScrollFx() {
     return () => io.disconnect();
   }, []);
 
+  // Function cards under a mouse: --mx / --my (0–1) follow the pointer, for the tilt and the glare
+  useEffect(() => {
+    if (prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    let last: { el: HTMLElement; x: number; y: number } | null = null;
+    const apply = () => {
+      frame = 0;
+      if (!last) return;
+      const r = last.el.getBoundingClientRect();
+      last.el.style.setProperty("--mx", ((last.x - r.left) / r.width).toFixed(3));
+      last.el.style.setProperty("--my", ((last.y - r.top) / r.height).toFixed(3));
+    };
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>(".picture-frame");
+      if (!el) return;
+      last = { el, x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const root = document.documentElement;
@@ -45,9 +70,15 @@ export default function ScrollFx() {
         if (p > 0.33) el.setAttribute("data-active", "");
       }
       for (const el of pages) {
-        if (el.hasAttribute("data-inview")) continue;
         const r = el.getBoundingClientRect();
+        if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue; // far away: leave it be
+        // progress across the screen, for the painting's drift (0 entering, 1 leaving)
+        el.style.setProperty("--p", Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
         if (r.top < vh * 0.7 && r.bottom > vh * 0.3) el.setAttribute("data-inview", "");
+        // the card's text (the top half of the page) is on screen: write it in
+        if (r.top < vh * 0.3 && r.bottom > vh * 0.6) el.setAttribute("data-read", "");
+        // the painting at its foot (from ~60% down) is coming on screen: let it bleed in
+        if (r.top + r.height * 0.62 < vh * 0.9) el.setAttribute("data-paint", "");
       }
     };
     const onScroll = () => {
