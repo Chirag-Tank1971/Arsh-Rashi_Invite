@@ -1,9 +1,12 @@
 import Image from "next/image";
 
 /**
- * The printed invitation as an ancient scroll hanging by a cord from a nail. It waits
- * rolled up under the top rod and unrolls downwards once the doors open
- * (html[data-opened]); see "hero scroll" in globals.css. Pure CSS, so it needs no client code.
+ * The painted invitation scroll hanging by a cord from a nail. It waits rolled up under
+ * the top rod and unrolls downwards once the doors open (html[data-opened]); see
+ * "hero scroll" in globals.css. Pure CSS, so it needs no client code.
+ *
+ * The sheet and the two rods are cut from one painting (assets-source/scroll-invite.png),
+ * so the CSS places the rods with that painting's pixel offsets.
  */
 export default function HeroScroll({
   card,
@@ -22,7 +25,7 @@ export default function HeroScroll({
           width={card.width}
           height={card.height}
           alt={card.alt}
-          sizes="(max-width: 36rem) 84vw, 30rem"
+          sizes="(max-width: 36rem) 80vw, 26rem"
           preload
         />
       </div>
@@ -36,14 +39,11 @@ export default function HeroScroll({
         <span className="scroll-nail" />
       </div>
       <div className="scroll-end scroll-top" aria-hidden="true">
-        <span className="scroll-rod" />
-        <span className="scroll-paper" />
+        {/* the top roller, with its red cord and gold tassel */}
+        <Image className="scroll-rod" src="/scroll/rod-top.webp" width={1080} height={594} alt="" sizes="(max-width: 36rem) 94vw, 31rem" preload />
       </div>
       <div className="scroll-end scroll-bottom" aria-hidden="true">
-        <span className="scroll-rod" />
-        <span className="scroll-paper" />
-        <span className="scroll-tassel tassel-left" />
-        <span className="scroll-tassel tassel-right" />
+        <Image className="scroll-rod" src="/scroll/rod-bottom.webp" width={1080} height={120} alt="" sizes="(max-width: 36rem) 94vw, 31rem" preload />
         {/* the #RAabta emblem hangs from the middle of the rod like a charm */}
         {charm && (
           <span className="scroll-charm">

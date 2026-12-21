@@ -91,7 +91,7 @@ export default function Invitation() {
         <Seam art={W.seams.blessing} />
 
         <section className="scene moon" data-sky="night">
-          <h2 className="display moon-title">Scratch the moon to reveal the date</h2>
+          <h2 className="display moon-title">Scratch the heart to reveal the date</h2>
           <MoonScratch dateText={W.dateText} countdownTo={W.countdownTo} />
         </section>
         <Seam art={W.seams.moon} />

@@ -1,4 +1,5 @@
 /* Decorative SVG art: marigold toran, palace skyline, jharokha arch, door, diyas. */
+import { doorArt } from "@/lib/doorArt";
 
 export function Toran() {
   const n = 28;
@@ -61,6 +62,22 @@ export function Palace({ id }: { id: string }) {
   for (let x = 30; x < 1200; x += 62) if (x < 330 || x > 870) wins.push([x, 266]);
   wins.push([94, 214], [1094, 214]);
 
+  const shape = (
+    <>
+      {blocks.map(([x, y, w, h], i) => (
+        <rect key={i} x={x} y={y} width={w} height={h} />
+      ))}
+      {domes.map(([x, y, w, h], i) => (
+        <use key={i} href={`#${domeId}`} x={x} y={y} width={w} height={h} />
+      ))}
+    </>
+  );
+  const wash = (seed: number, wobble: number) => `wash-${id}-${seed}-${wobble}`;
+
+  // Painted in watercolour to match the event cards: the building is two translucent washes,
+  // slightly out of register, each with wobbly bled edges, blotchy pigment that pools darker at
+  // the edges, and paper grain. The lit windows are a separate layer on top (.palace-lights), so
+  // their flicker never makes the browser repaint these (costly) filters.
   return (
     <div className="palace-slot" aria-hidden="true">
       <svg className="palace" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
@@ -70,60 +87,65 @@ export function Palace({ id }: { id: string }) {
             <rect x={48} y={0} width={4} height={22} />
             <circle cx={50} cy={6} r={5} />
           </symbol>
+          {[
+            [3, 9],
+            [11, 5],
+            [7, 14],
+          ].map(([seed, wobble]) => (
+            <filter key={seed} id={wash(seed, wobble)} x="-4%" y="-12%" width="108%" height="124%" colorInterpolationFilters="sRGB">
+              {/* bled, wobbly edges */}
+              <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={3} seed={seed} result="edgeNoise" />
+              <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale={wobble} xChannelSelector="R" yChannelSelector="G" result="bled" />
+              {/* pigment pools at the edges: full strength there, thinner in the middle */}
+              <feGaussianBlur in="bled" stdDeviation={4} result="soft" />
+              <feComposite in="bled" in2="soft" operator="arithmetic" k2={1.7} k3={-1} result="pooled" />
+              {/* uneven, blotchy wash */}
+              <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves={2} seed={seed + 20} result="blotNoise" />
+              <feColorMatrix in="blotNoise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 0.05" result="blot" />
+              <feComposite in="pooled" in2="blot" operator="in" result="washed" />
+              {/* paper grain showing through */}
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={1} seed={seed + 40} result="grainNoise" />
+              <feColorMatrix in="grainNoise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.7 0 0 0 0.6" result="grain" />
+              <feComposite in="washed" in2="grain" operator="in" />
+            </filter>
+          ))}
         </defs>
-        <path className="hills" d="M0 214 Q150 150 320 192 T640 168 T960 186 T1200 158 V320 H0Z" />
-        <g className="mass">
-          {blocks.map(([x, y, w, h], i) => (
-            <rect key={i} x={x} y={y} width={w} height={h} />
-          ))}
-          {domes.map(([x, y, w, h], i) => (
-            <use key={i} href={`#${domeId}`} x={x} y={y} width={w} height={h} />
-          ))}
+        <path className="hills" filter={`url(#${wash(7, 14)})`} d="M0 214 Q150 150 320 192 T640 168 T960 186 T1200 158 V320 H0Z" />
+        {/* a lighter wash laid first, a little offset, then the deeper one over it */}
+        <g className="mass-under" filter={`url(#${wash(11, 5)})`} transform="translate(-3 -4)">
+          {shape}
         </g>
-        <g>
-          {wins.map(([x, y], i) => (
-            <rect key={i} className="win" x={x} y={y} width={9} height={17} rx={4.5} />
-          ))}
+        <g className="mass" filter={`url(#${wash(3, 9)})`}>
+          {shape}
         </g>
-        <path className="door-glow" d="M570 320 V268 Q600 230 630 268 V320Z" />
+      </svg>
+      <svg className="palace palace-lights" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          {/* lamplight blooming into wet paint */}
+          <filter id={`bloom-${id}`} x="-150%" y="-80%" width="400%" height="260%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={5} result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale={3} xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+            <feGaussianBlur in="wobbly" stdDeviation={5} result="halo" />
+            <feMerge>
+              <feMergeNode in="halo" />
+              <feMergeNode in="halo" />
+              <feMergeNode in="wobbly" />
+            </feMerge>
+          </filter>
+        </defs>
+        {/* the bloom sits on each light, so a flickering window only repaints its own small patch */}
+        {wins.map(([x, y], i) => (
+          <rect key={i} className="win" x={x} y={y} width={9} height={17} rx={4.5} filter={`url(#bloom-${id})`} />
+        ))}
+        <path className="door-glow" d="M570 320 V268 Q600 230 630 268 V320Z" filter={`url(#bloom-${id})`} />
       </svg>
     </div>
   );
 }
 
+/** One leaf of the palace doors, painted in watercolour (see lib/doorArt.ts). */
 export function DoorArt({ side }: { side: "left" | "right" }) {
-  const gold = "#d4af6a";
-  const wood = `wood-${side}`;
-  const jaali = `jaali-${side}`;
-  const panel = "M32 400 V170 Q32 78 106 64 Q180 78 180 170 V400Z";
-  return (
-    <svg viewBox="0 0 200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id={wood} x1="0" x2="1">
-          <stop offset="0" stopColor="#5e1020" />
-          <stop offset="1" stopColor="#3c0913" />
-        </linearGradient>
-        <pattern id={jaali} width={20} height={20} patternUnits="userSpaceOnUse">
-          <path d="M10 0 L20 10 L10 20 L0 10Z" fill="none" stroke={gold} strokeWidth={1} />
-          <circle cx={10} cy={10} r={2} fill={gold} />
-        </pattern>
-      </defs>
-      <g transform={side === "right" ? "translate(200 0) scale(-1 1)" : undefined}>
-        <rect width={200} height={800} fill={`url(#${wood})`} />
-        <rect x={10} y={10} width={180} height={780} fill="none" stroke={gold} strokeWidth={3} />
-        <rect x={18} y={18} width={164} height={764} fill="none" stroke={gold} strokeWidth={1} opacity={0.5} />
-        <path d={panel} fill="#26050c" stroke={gold} strokeWidth={2.5} />
-        <path d={panel} fill={`url(#${jaali})`} opacity={0.75} />
-        <rect x={32} y={440} width={148} height={310} rx={3} fill="none" stroke={gold} strokeWidth={2.5} />
-        {Array.from({ length: 24 }, (_, i) => (
-          <circle key={i} cx={56 + (i % 4) * 33} cy={478 + Math.floor(i / 4) * 47} r={5} fill={gold} />
-        ))}
-        <rect x={192} y={0} width={8} height={800} fill={gold} opacity={0.85} />
-        <circle cx={176} cy={420} r={13} fill="none" stroke={gold} strokeWidth={3.5} />
-        <circle cx={176} cy={405} r={4} fill={gold} />
-      </g>
-    </svg>
-  );
+  return <div className="door-art" dangerouslySetInnerHTML={{ __html: doorArt(side) }} />;
 }
 
 export function Diyas({ count = 9 }: { count?: number }) {

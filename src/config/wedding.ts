@@ -113,14 +113,15 @@ export const wedding: WeddingConfig = {
   second: "Arsh",
   joiner: "with",
   monogram: "RA",
-  logo: "/raabta-logo.webp",
+  logo: "/raabta-watercolour.webp", // from assets-source/raabta-logo.png
   // cut out from assets-source/raabta-emblem.jpg; the same emblem is on the link preview (public/preview.jpg)
   emblem: { src: "/emblem.webp", width: 300, height: 464 },
+  // the sheet of the painted scroll in assets-source/scroll-invite.png; its rods are public/scroll/rod-*.webp
   heroCard: {
-    src: "/hero-card.webp",
-    width: 1080,
-    height: 2340,
-    alt: "Shri Ganeshaya Namah. Vakratunda Mahakaya Suryakoti Samaprabha, Nirvighnam Kuru Me Deva Sarva-Karyeshu Sarvada. With the blessings of Smt. Veena Sehpal & Late Sh. Ramesh Sehpal, Bhavna & Atul Sehpal solicit your gracious presence & blessings at the Wedding Ceremony of their daughter Rashi with Arsh (son of Meghna & Sanjay Muradia). Saturday, 20th February 2027, 8:30 pm onwards. Venue: AKM Resorts, Patiala Road, Zirakpur. #RAabta. The card is framed by watercolour palm leaves, monstera and pampas grass, with the RA monogram at the top.",
+    src: "/scroll/sheet.webp",
+    width: 912,
+    height: 1838,
+    alt: "Shri Ganeshaya Namah. Vakratunda Mahakaya Suryakoti Samaprabha, Nirvighnam Kuru Me Deva Sarva-Karyeshu Sarvada. With the blessings of Smt. Veena Sehpal & Late Sh. Ramesh Sehpal, Bhavna & Atul Sehpal solicit your gracious presence & blessings at the Wedding Ceremony of their daughter Rashi with Arsh (son of Meghna & Sanjay Muradia). Saturday, 20th February 2027, 8:30 pm onwards. Venue: AKM Resorts, Patiala Road, Zirakpur. #RAabta. A parchment scroll with rose-painted rollers and a tasselled cord, with the RA monogram at the top.",
   },
 
   invocation: "॥ श्री गणेशाय नमः ॥",
@@ -153,7 +154,7 @@ export const wedding: WeddingConfig = {
   events: [
     {
       name: "Mehendi",
-      seamAfter: { src: "/seams/lanterns.webp", width: 1080, height: 484, motion: "sway" },
+      seamAfter: { src: "/seams/lanterns.webp", width: 1080, height: 398, motion: "sway" },
       theme: "mehendi",
       date: "2027-02-19",
       start: "12:00",
@@ -175,7 +176,7 @@ export const wedding: WeddingConfig = {
     },
     {
       name: "Cocktail",
-      seamAfter: { src: "/seams/marigold.webp", width: 1400, height: 491, motion: "sway" },
+      seamAfter: { src: "/seams/marigold.webp", width: 1080, height: 344, motion: "sway" },
       theme: "sangeet",
       date: "2027-02-19",
       start: "19:30",
@@ -196,7 +197,7 @@ export const wedding: WeddingConfig = {
     },
     {
       name: "Haldi",
-      seamAfter: { src: "/seams/jasmine.webp", width: 1400, height: 586, motion: "sway" },
+      seamAfter: { src: "/seams/jasmine.webp", width: 1080, height: 373, motion: "sway" },
       theme: "haldi",
       date: "2027-02-20",
       start: "10:00",
@@ -217,7 +218,7 @@ export const wedding: WeddingConfig = {
     },
     {
       name: "Wedding",
-      seamAfter: { src: "/seams/smoke.webp", width: 1400, height: 700, motion: "drift" },
+      seamAfter: { src: "/seams/smoke.webp", width: 1080, height: 355, motion: "drift" },
       theme: "wedding",
       date: "2027-02-20",
       start: "16:00",
@@ -257,17 +258,17 @@ export const wedding: WeddingConfig = {
 
   // Paintings that hang across the joins between sections (see public/seams)
   seams: {
-    hero: { src: "/seams/dupatta.webp", width: 1400, height: 713, fx: "lift" },
+    hero: { src: "/seams/dupatta.webp", width: 1080, height: 398, fx: "lift" },
     invitation: {
-      src: "/seams/lamps.webp", width: 1400, height: 784, motion: "sway", fx: "light",
-      lights: [[8.3, 40], [20.7, 43], [34, 55], [50, 64], [65.6, 55], [79.2, 43], [91.7, 40]],
+      src: "/seams/lamps.webp", width: 1080, height: 453, motion: "sway", fx: "light",
+      lights: [[8.8, 34.2], [28.7, 53], [50.7, 64], [72, 53], [91.7, 33.1]],
     },
-    blessing: { src: "/seams/clouds.webp", width: 1400, height: 345, motion: "drift" },
+    blessing: { src: "/seams/clouds.webp", width: 1080, height: 265, motion: "drift" },
     moon: {
-      src: "/seams/hands-his.webp", width: 1400, height: 672, fx: "meet",
+      src: "/seams/hands-his.webp", width: 1080, height: 554, fx: "meet",
       parts: ["/seams/hands-her.webp", "/seams/hands-his.webp"],
     },
-    rsvp: { src: "/seams/tassel.webp", width: 1400, height: 550, motion: "sway" },
+    rsvp: { src: "/seams/tassel.webp", width: 1080, height: 354, motion: "sway" },
   },
 
   music: "/music/leja.mp3", // "Leja" – Lost Stories & Jai Dhir
