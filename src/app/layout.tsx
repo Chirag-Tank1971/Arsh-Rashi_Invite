@@ -7,7 +7,7 @@ import "./event-cards.css";
 const script = Tangerine({ variable: "--font-script", weight: ["400", "700"], subsets: ["latin"] });
 const serif = Cormorant_Garamond({
   variable: "--font-serif",
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   subsets: ["latin"],
 });

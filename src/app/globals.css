@@ -284,26 +284,29 @@ html[data-opened] .hero-scroll .scroll-cue { animation: cue-in .8s ease 8s forwa
    Real text, sized in painting pixels so it keeps its place on the parchment at any width.
    It sits in the clear middle of the painting, between the garlands (x 150–730, from y 212). */
 .scroll-text {
-  --st-ink: #4a3a26;   /* warm brown for the running text */
-  --st-hi: #56601f;    /* deep olive, from the hibiscus, for the names and headings */
-  --st-gold: #a47a2c;
-  position: absolute; z-index: 2; top: calc(212 * var(--u)); left: calc(150 * var(--u)); right: calc(150 * var(--u));
+  --st-ink: #2c2014;   /* dark brown ink for the running text */
+  --st-hi: #3b4510;    /* deep olive, from the hibiscus, for the names and headings */
+  --st-gold: #85601c;
+  position: absolute; z-index: 2; top: calc(208 * var(--u)); left: calc(140 * var(--u)); right: calc(140 * var(--u));
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  font-family: var(--serif); font-size: calc(25 * var(--u)); font-weight: 500; line-height: 1.3; color: var(--st-ink);
+  font-family: var(--serif); font-size: calc(26.5 * var(--u)); font-weight: 600; line-height: 1.28; color: var(--st-ink);
+  /* a soft glow of clean parchment around every letter, so it reads over the painted leaves
+     (a filter, not text-shadow, which would paint over the gold-glint headings) */
+  filter: drop-shadow(0 0 calc(2.5 * var(--u)) rgba(255, 250, 236, .95)) drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 248, 230, .7));
 }
 .scroll-text p { margin: 0; }
 .st-mono {
-  display: block; width: calc(150 * var(--u)); aspect-ratio: 197 / 186; margin-bottom: calc(14 * var(--u));
+  display: block; width: calc(130 * var(--u)); aspect-ratio: 197 / 186; margin-bottom: calc(12 * var(--u));
   background: linear-gradient(105deg, var(--st-hi) 40%, #e9cf86 50%, var(--st-hi) 60%) 100% 0 / 300% 100% no-repeat;
   -webkit-mask: url("/scroll/monogram.webp") center / contain no-repeat;
   mask: url("/scroll/monogram.webp") center / contain no-repeat;
 }
-.st-deva { display: flex; flex-direction: column; font-family: var(--deva); font-size: .94em; line-height: 1.45; }
-.st-gap { margin-top: .55em !important; }
-.st-hi { color: var(--st-hi); font-weight: 600; font-size: 1.25em; line-height: 1.25; margin-top: .3em !important; }
+.st-deva { display: flex; flex-direction: column; font-family: var(--deva); font-size: 1em; font-weight: 400; line-height: 1.4; } /* one weight only: no faux bold */
+.st-gap { margin-top: .5em !important; }
+.st-hi { color: var(--st-hi); font-weight: 700; font-size: 1.25em; line-height: 1.22; margin-top: .28em !important; }
 .st-big { font-size: 1.45em; }
-.st-small { font-size: .92em; }
-.st-tag { color: var(--st-gold); letter-spacing: .12em; }
+.st-small { font-size: .95em; }
+.st-tag { color: var(--st-gold); font-weight: 700; letter-spacing: .12em; }
 .scroll-text .st-name {
   color: var(--st-hi); font-size: 4.2em; line-height: .95;
   /* room for the script's swashes, which the ink mask would otherwise cut */
