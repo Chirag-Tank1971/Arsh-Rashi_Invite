@@ -202,7 +202,7 @@
 .card-picture {
   --btn-bg: #8b1a2b; --btn-ink: #fdf1dc;
   background: var(--pic-bg);
-  display: flex !important; flex-direction: column; align-items: center;
+  display: flex !important; justify-content: center; align-items: stretch;
 }
 .card-picture::before {
   content: ""; position: absolute; inset: -40px; z-index: -1;
@@ -212,36 +212,37 @@
 .picture-frame {
   position: relative; width: 100%; height: 100svh; margin-inline: auto;
   container: picture / size;
-  background: var(--pic-bg); /* the paper the painting's faded foot melts into */
 }
 .picture-card {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 45%;
-  /* the painting's foot melts into the paper band below, which holds the buttons */
-  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent);
-          mask-image: linear-gradient(to bottom, #000 90%, transparent);
 }
-/* The buttons get their own band of the card's paper under the painting, so they cover none of it.
-   Its bottom padding is the page's faded edge, where the next hanging painting overlaps. */
+/* The buttons sit in the card's own blank paper, between the last line of details and the top of
+   the painting (61% of the way down on all four cards; per card: image.actionsAt in wedding.ts).
+   The picture is cropped differently on each screen, so the spot is worked out from the size the
+   picture is actually drawn at (--hi) and how far it is shifted (object-position 45%). */
 .picture-actions {
-  position: relative; width: 100%; margin-top: -1px;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem;
-  padding: .4rem 1rem calc(var(--seam) + 1.2rem);
-  background: var(--pic-bg);
+  --at: .61;
+  --hi: max(100cqh, 100cqw / var(--pic-aspect));   /* object-fit: cover */
+  position: absolute; left: 0; right: 0;
+  top: calc((100cqh - var(--hi)) * .45 + var(--hi) * var(--at));
+  transform: translateY(-50%); /* not `translate`: the scroll reveal (Reveal.tsx) animates that one */
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; padding: 0 1rem;
 }
+/* smaller and quieter than ordinary buttons: they belong to the stationery */
 .picture-actions .btn {
-  color: #5c1a2b; background: rgba(255, 248, 236, .92); border-color: #b8862f;
-  box-shadow: 0 6px 18px rgba(40, 10, 20, .35);
+  min-height: 2.35rem; padding: .2rem 1rem; font-size: .95rem; letter-spacing: .01em;
+  color: #5c1a2b; background: rgba(255, 250, 242, .85); border-color: rgba(184, 134, 47, .8);
+  box-shadow: 0 3px 10px rgba(60, 20, 30, .14);
 }
 .picture-actions .btn-solid { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
 /* Screens narrower than the card's shape: fit to width so no text is cut; the blur fills the thin bands. */
 @container picture (max-aspect-ratio: 0.46) {
   .picture-card { object-fit: contain; }
+  .picture-actions { --hi: min(100cqh, 100cqw / var(--pic-aspect)); }
 }
 @media (min-width: 40rem) {
   .picture-frame { width: min(100%, calc(100svh * var(--pic-aspect))); box-shadow: 0 0 60px rgba(60, 20, 30, .35); }
-  /* the hanging art between pages is larger here and spills further up: keep the buttons clear of it */
-  .picture-actions { width: min(100%, calc(100svh * var(--pic-aspect))); padding-bottom: calc(var(--seam) + 7rem); }
 }
 
 /* ---------------- Seams: no hard cuts between pages ----------------

@@ -175,11 +175,15 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
    rod with its roll of paper rides down the same line, shrinking as the paper pays out. */
 @property --roll { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-.hero-scroll { padding-top: 2.5rem; }
-.hero-scroll > .scroll { width: min(84vw, 30rem); } /* leaves room for the rod ends */
+.hero.hero-scroll { padding-top: 1.2rem; } /* .hero.hero-scroll: beats the wider-screen .hero padding */
+/* The whole scroll, nail to bottom rod, fits on one screen: as wide as the screen allows
+   (leaving room for the rod ends), unless that would make it taller than the screen.
+   7.4rem = the space above the card (padding, cord and nail), the bottom roll below it,
+   and a little air under that. */
+.hero-scroll > .scroll { width: min(84vw, 30rem, (100svh - 7.4rem) * var(--card-aspect)); }
 .scroll {
   --roll: 0;
-  position: relative; margin: 4.8rem auto 0; /* room above for the cord and nail */
+  position: relative; margin: 4.2rem auto 0; /* room above for the cord and nail */
   /* the sheet is clipped, which would cut off a box-shadow: shadow the whole scroll instead,
      a soft one cast onto the air behind and a tight one for contact */
   filter: drop-shadow(0 22px 26px rgba(12, 4, 22, .55)) drop-shadow(0 4px 5px rgba(0, 0, 0, .3));

@@ -70,13 +70,16 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
               style={{ "--x": `${x}%`, "--y": `${y}%`, "--s": `${size}%`, "--i": i } as React.CSSProperties}
             />
           ))}
-        </div>
-        {/* below the painting, never on it */}
-        <div className="picture-actions">
-          <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
-            Get directions
-          </a>
-          <CalendarButton event={ev} couple={couple} />
+          {/* in the card's own blank paper, between the details and the painting */}
+          <div
+            className="picture-actions"
+            style={ev.image.actionsAt ? ({ "--at": ev.image.actionsAt / 100 } as React.CSSProperties) : undefined}
+          >
+            <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
+              Get directions
+            </a>
+            <CalendarButton event={ev} couple={couple} />
+          </div>
         </div>
       </section>
     );

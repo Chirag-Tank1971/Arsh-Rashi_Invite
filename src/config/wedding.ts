@@ -59,6 +59,9 @@ export interface WeddingEvent {
     src: string; width: number; height: number; alt: string; background?: string;
     /** Soft glows laid over lights in the picture, in % of the picture: [x, y, size] */
     glows?: [number, number, number][];
+    /** Height (in % of the picture) of the blank band between the details and the painting,
+     *  where the Directions / Calendar buttons sit. Default 61. */
+    actionsAt?: number;
   };
   /** Art across the join below this event's page */
   seamAfter?: Seam;
