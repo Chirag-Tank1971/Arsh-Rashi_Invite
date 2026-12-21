@@ -1,0 +1,44 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Tangerine, Tiro_Devanagari_Hindi } from "next/font/google";
+import { wedding } from "@/config/wedding";
+import "./globals.css";
+import "./event-cards.css";
+
+const script = Tangerine({ variable: "--font-script", weight: ["400", "700"], subsets: ["latin"] });
+const serif = Cormorant_Garamond({
+  variable: "--font-serif",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+});
+const deva = Tiro_Devanagari_Hindi({ variable: "--font-deva", weight: "400", subsets: ["devanagari", "latin"] });
+
+const couple = `${wedding.first} & ${wedding.second}`;
+
+export const metadata: Metadata = {
+  // Set NEXT_PUBLIC_SITE_URL to your live address so link previews find the image
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
+  title: `${couple} · Wedding`,
+  description: `You are invited to the wedding of ${wedding.first} and ${wedding.second}.`,
+  openGraph: {
+    type: "website",
+    title: `${couple} — Wedding Invitation`,
+    description: "Tap to open your invitation",
+    images: [{ url: wedding.previewImage, width: 1200, height: 630 }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2a1e4f",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${script.variable} ${serif.variable} ${deva.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

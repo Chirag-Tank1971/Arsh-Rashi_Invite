@@ -1,0 +1,169 @@
+import Image from "next/image";
+import type { EventTheme, WeddingEvent } from "@/config/wedding";
+import { dayParts, formatTime, mapsUrl } from "@/lib/invite";
+import EventArt, { Divider, EventBackdrop } from "./EventArt";
+import CalendarButton from "./CalendarButton";
+
+const Icon = {
+  calendar: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect pathLength={1} x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path pathLength={1} d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 16.5h2M11 16.5h2" />
+    </svg>
+  ),
+  clock: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle pathLength={1} cx="12" cy="12" r="8.5" />
+      <path pathLength={1} d="M12 7v5l3.2 2" />
+    </svg>
+  ),
+  pin: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path pathLength={1} d="M12 21.5s7-6.3 7-11.6a7 7 0 1 0-14 0c0 5.3 7 11.6 7 11.6z" />
+      <circle pathLength={1} cx="12" cy="9.8" r="2.4" />
+    </svg>
+  ),
+};
+
+/** Browser-bar colour for each page (matches the sky names in Backdrop). */
+const SKY: Record<EventTheme, string> = {
+  haldi: "gold", mehendi: "dawn", sangeet: "dusk", wedding: "sunset", reception: "dawn",
+};
+
+/** One function as its own full-page illustrated invitation. */
+export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; couple: string; index: number }) {
+  const day = dayParts(ev.date);
+  const headingId = `event-${index}`;
+
+  if (ev.image) {
+    // A finished card picture fills the page; the same picture, blurred, fills the sides on wide screens.
+    return (
+      <section
+        className="scene card card-picture"
+        data-sky={SKY[ev.theme]}
+        aria-labelledby={headingId}
+        style={
+          {
+            "--pic-bg": ev.image.background ?? "#f4dfc0",
+            "--pic": `url(${ev.image.src})`,
+            "--pic-aspect": ev.image.width / ev.image.height,
+          } as React.CSSProperties
+        }
+      >
+        <h2 className="sr-only" id={headingId}>
+          {ev.name}
+        </h2>
+        <div className="picture-frame">
+          <Image
+            className="picture-card"
+            src={ev.image.src}
+            width={ev.image.width}
+            height={ev.image.height}
+            alt={ev.image.alt}
+            sizes="(max-width: 40rem) 100vw, 50svh"
+          />
+          {ev.image.glows?.map(([x, y, size], i) => (
+            <span
+              key={i}
+              className="picture-glow"
+              aria-hidden="true"
+              style={{ "--x": `${x}%`, "--y": `${y}%`, "--s": `${size}%`, "--i": i } as React.CSSProperties}
+            />
+          ))}
+          <div className="picture-actions">
+            <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
+              Get directions
+            </a>
+            <CalendarButton event={ev} couple={couple} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={`scene card card-${ev.theme}`} data-sky={SKY[ev.theme]} aria-labelledby={headingId}>
+      <div className="card-panel" aria-hidden="true" />
+      <EventBackdrop theme={ev.theme} uid={`ev${index}`} />
+      <div className="card-stage">
+        <EventArt theme={ev.theme} uid={`ev${index}`} />
+        <div className="card-body">
+        <p className="card-kicker">You are cordially invited to celebrate</p>
+        <p className="card-couple script">{couple}&rsquo;s</p>
+        <h2 className="card-event" id={headingId}>
+          {ev.name}
+        </h2>
+        <Divider theme={ev.theme} />
+        {ev.tagline && <p className="card-tagline">{ev.tagline}</p>}
+
+        {ev.title && (
+          <>
+            <p className="card-kicker card-join">Join us for</p>
+            <p className="card-title script">{ev.title}</p>
+          </>
+        )}
+        <span className="card-rule" aria-hidden="true" />
+
+        <dl className="card-info">
+          <div>
+            <dt>{Icon.calendar}<span className="sr-only">Date</span></dt>
+            <dd>
+              {day.weekday},<br />
+              {day.day} {day.monthYear}
+            </dd>
+          </div>
+          <div>
+            <dt>{Icon.clock}<span className="sr-only">Time</span></dt>
+            <dd>
+              {formatTime(ev.start)}
+              <br />
+              onwards
+            </dd>
+          </div>
+          <div>
+            <dt>{Icon.pin}<span className="sr-only">Venue</span></dt>
+            <dd>
+              {ev.venue}
+              <br />
+              <span className="card-address">{ev.address}</span>
+            </dd>
+          </div>
+        </dl>
+
+        {ev.schedule?.length ? (
+          <ul className="card-schedule">
+            {ev.schedule.map(([what, when]) => (
+              <li key={what}>
+                <span>{what}</span>
+                <span>{when}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {ev.hosts && (
+          <p className="card-love script">
+            <small>With love,</small>
+            <br />
+            {ev.hosts}
+          </p>
+        )}
+        {ev.closingLine && <p className="card-closing">{ev.closingLine}</p>}
+        {ev.dressCode && (
+          <p className="card-dress">
+            <span>Dress code</span>
+            {ev.dressCode}
+          </p>
+        )}
+
+        <div className="card-actions">
+          <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
+            Get directions
+          </a>
+          <CalendarButton event={ev} couple={couple} />
+        </div>
+        </div>
+      </div>
+    </section>
+  );
+}
