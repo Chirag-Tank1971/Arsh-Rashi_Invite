@@ -64,6 +64,9 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .stars { position: fixed; inset: 0; z-index: -2; opacity: var(--star); pointer-events: none; }
 .petals { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 
+/* sections off screen hold their animations still (ScrollFx sets data-idle) */
+[data-idle], [data-idle] *, [data-idle] *::before, [data-idle] *::after { animation-play-state: paused !important; }
+
 /* ---------- gate (palace doors) ---------- */
 .gate {
   position: fixed; inset: 0; z-index: 50;
@@ -78,7 +81,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   transition: transform 1.6s cubic-bezier(.7, 0, .25, 1);
   box-shadow: inset 0 0 60px rgba(0, 0, 0, .55);
 }
-.door svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.door-art { object-fit: cover; } /* the painted leaf is 1:4; crop it to the screen like the SVG did */
 .door-left  { left: 0;  transform-origin: left center; }
 .door-right { right: 0; transform-origin: right center; }
 .gate.open .door-left  { transform: rotateY(-105deg); }
@@ -289,23 +292,27 @@ html[data-opened] .hero-scroll .scroll-cue { animation: cue-in .8s ease 4.2s for
 
 /* moon */
 .moon-title { text-wrap: balance; font-size: clamp(1.75rem, 7vw, 2.35rem); margin-bottom: 2.2rem; color: var(--accent); }
-/* The scratch card is a watercolour heart (lib/heartArt.ts): the canvas paints the kumkum cover,
-   .moon-under carries the pale wash as its background, and the glow is a drop-shadow so it
-   follows the painted, slightly ragged outline. */
+/* The scratch card is a watercolour heart (lib/heartArt.ts, painted to public/art by
+   scripts/paint-art.mjs): the canvas shows the kumkum cover, .moon-under the pale wash.
+   Kept cheap on purpose: plain images, a gradient glow (no filter, which would be redone on
+   every scratch), and a heartbeat the compositor can run on its own. */
 .moon-wrap {
-  position: relative; isolation: isolate; /* keeps the date halo just behind the heart */
+  position: relative; isolation: isolate; /* keeps the glow and date halo just behind the heart */
   width: min(84vw, 340px) !important; aspect-ratio: 1;
-  filter: drop-shadow(0 0 24px rgba(255, 120, 150, .45)) drop-shadow(0 0 70px rgba(230, 80, 120, .25));
-  transition: filter 1.2s ease;
   touch-action: none;
 }
-.moon-wrap.done { filter: drop-shadow(0 0 26px rgba(255, 214, 140, .6)) drop-shadow(0 0 80px rgba(255, 180, 90, .3)); }
-html[data-fx-ready] .moon-wrap:not(.done) { animation: heart-beat 2.4s ease-in-out infinite; }
+.moon-wrap::before { /* a rose glow around the heart while it waits */
+  content: ""; position: absolute; inset: -14% -10% -6%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 120, 150, .4), rgba(230, 80, 120, .16) 60%, transparent);
+  transition: opacity 1.2s ease;
+}
+.moon-wrap.done::before { opacity: 0; } /* the warm halo (::after) takes over */
+html[data-fx-ready] .moon-wrap:not(.done, .scratching) { animation: heart-beat 2.4s ease-in-out infinite; }
 @keyframes heart-beat { 0%, 30%, 60%, 100% { scale: 1; } 12% { scale: 1.035; } 42% { scale: 1.02; } }
 .moon-under {
   position: absolute; inset: 0;
   display: grid; place-items: center; padding-bottom: 12%;
-  background: center / 100% 100% no-repeat; /* the image is set inline: heartArt("sky") */
+  background: url("/art/heart-sky.webp") center / 100% 100% no-repeat;
 }
 .moon-date { font-size: clamp(2.6rem, 12vw, 3.5rem); color: var(--kumkum); white-space: pre-line; padding: 0 1rem; }
 .moon-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; transition: opacity 1s ease; }
@@ -409,12 +416,12 @@ html[data-fx-ready] .moon-wrap:not(.done) { animation: heart-beat 2.4s ease-in-o
 }
 .music .ic-note { width: 1.3rem; height: 1.3rem; }
 .music .bars { display: none; gap: 3px; align-items: flex-end; height: 1.1rem; }
-.music .bars i { width: 3px; background: currentColor; border-radius: 2px; animation: bar 1s ease-in-out infinite; }
+.music .bars i { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: bar 1s ease-in-out infinite; }
 .music .bars i:nth-child(2) { animation-delay: .25s; }
 .music .bars i:nth-child(3) { animation-delay: .5s; }
 .music[aria-pressed="true"] .ic-note { display: none; }
 .music[aria-pressed="true"] .bars { display: flex; }
-@keyframes bar { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+@keyframes bar { 0%, 100% { scale: 1 .3; } 50% { scale: 1 1; } } /* scale, not height: no layout every frame */
 
 /* larger screens: keep the story in a tall column, let the sky breathe */
 @media (min-width: 900px) {
@@ -468,7 +475,8 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
   position: relative; z-index: 5; pointer-events: none;
   height: clamp(3.5rem, 13vw, 7rem);       /* a little sky of its own; the art spills over both sides */
 }
-html[data-fx-ready] .seam { transform: translateY(calc((var(--p) - .5) * 90px)); will-change: transform; }
+html[data-fx-ready] .seam { transform: translateY(calc((var(--p) - .5) * 90px)); }
+html[data-fx-ready] .seam:not([data-idle]) { will-change: transform; } /* a layer only while near the screen */
 .seam-figure {
   position: absolute; left: 50%; top: 50%;
   width: min(100%, 44rem);

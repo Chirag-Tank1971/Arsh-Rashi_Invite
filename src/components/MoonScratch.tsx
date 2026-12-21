@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { emit } from "@/lib/invite";
 import { haptic } from "@/lib/sfx";
-import { HEART, heartArt } from "@/lib/heartArt";
+import { HEART } from "@/lib/heartArt";
 import Countdown from "./Countdown";
-
-const SKY = heartArt("sky");
 
 /** A watercolour heart on canvas; scratching it away shows the date on a pale wash. */
 export default function MoonScratch({ dateText, countdownTo }: { dateText: string; countdownTo: string }) {
@@ -27,10 +25,11 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
     let samples: number[] = []; // canvas pixel offsets inside the heart, for the "how much is scratched" check
     let scratched = false;
     const heart = new Path2D(HEART);
-    // the watercolour cover (heartArt.ts); until it has loaded a plain kumkum heart keeps the date hidden
+    // the watercolour cover (lib/heartArt.ts, painted to public/art by scripts/paint-art.mjs);
+    // until it has loaded a plain kumkum heart keeps the date hidden
     const art = new Image();
     art.decoding = "async";
-    art.src = heartArt("cover");
+    art.src = "/art/heart-cover.webp";
 
     const paint = () => {
       size = w.getBoundingClientRect().width;
@@ -89,6 +88,7 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
     const down = (e: PointerEvent) => {
       if (finished) return;
       drawing = scratched = true;
+      w.classList.add("scratching"); // the heartbeat rests while a finger is on it
       c.setPointerCapture(e.pointerId);
       last = pos(e);
       scratch(last, last);
@@ -98,14 +98,13 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
       const p = pos(e);
       scratch(last, p);
       last = p;
-      if (++moves % 8 === 0) {
-        haptic(4); // a faint grain under the finger while scratching
-        check();
-      }
+      if (++moves % 8 === 0) haptic(4); // a faint grain under the finger while scratching
+      if (moves % 24 === 0) check(); // reading the canvas back is the costly part: not too often
     };
     const up = () => {
       if (drawing) {
         drawing = false;
+        w.classList.remove("scratching");
         check();
       }
     };
@@ -138,7 +137,7 @@ export default function MoonScratch({ dateText, countdownTo }: { dateText: strin
   return (
     <>
       <div ref={wrap} className={`moon-wrap${done ? " done" : ""}`}>
-        <div className="moon-under" style={{ backgroundImage: `url("${SKY}")` }}>
+        <div className="moon-under">
           <p className="moon-date script">{dateText}</p>
         </div>
         <canvas ref={canvas} className="moon-canvas" aria-hidden="true" />

@@ -53,7 +53,8 @@ export default function Gate({ monogram, logo }: { monogram: string; logo?: stri
         onClick={open}
       >
         {logo ? (
-          <Image src={logo} alt="" width={320} height={320} preload sizes="11rem" />
+          // already seal-sized (400 px), so it skips the image optimiser and shows with the doors
+          <Image src={logo} alt="" width={400} height={400} preload unoptimized />
         ) : (
           <span className="seal-mono">{monogram}</span>
         )}

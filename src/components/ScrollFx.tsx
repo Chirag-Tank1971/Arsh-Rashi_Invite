@@ -12,6 +12,20 @@ import { prefersReducedMotion } from "@/lib/invite";
  * Without this (reduced motion, or no JavaScript) everything simply shows its final state.
  */
 export default function ScrollFx() {
+  // Sections well off screen get data-idle, which pauses their looping animations (palace
+  // windows, bulbs, rays, lanterns, flames...). Many of those repaint filtered SVGs on every
+  // frame, and together they made the page stutter wherever you were, e.g. while scratching.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-idle", !e.isIntersecting);
+      },
+      { rootMargin: "25% 0px" },
+    );
+    document.querySelectorAll(".scene, .seam").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const root = document.documentElement;

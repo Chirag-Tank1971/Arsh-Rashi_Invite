@@ -21,7 +21,7 @@ export default function Invitation() {
   return (
     <>
       <Backdrop />
-      <Gate monogram={W.monogram} logo={W.logo} />
+      <Gate monogram={W.monogram} logo={W.sealLogo ?? W.logo} />
 
       <main>
         {W.heroCard ? (
@@ -64,17 +64,20 @@ export default function Invitation() {
         )}
         <Seam art={W.seams.hero} />
 
-        <section className="scene invitation" data-sky="dusk">
-          <p className="hosts">{W.hosts}</p>
-          <p className="pair script" aria-hidden="true">
-            {W.first}
-            <br />
-            <small>{W.joiner}</small>
-            <br />
-            {W.second}
-          </p>
-          <p className="parents">{W.secondParents}</p>
-        </section>
+        {/* the hosts and parents are written on the scroll; spell them out only without it */}
+        {!W.heroCard && (
+          <section className="scene invitation" data-sky="dusk">
+            <p className="hosts">{W.hosts}</p>
+            <p className="pair script" aria-hidden="true">
+              {W.first}
+              <br />
+              <small>{W.joiner}</small>
+              <br />
+              {W.second}
+            </p>
+            <p className="parents">{W.secondParents}</p>
+          </section>
+        )}
         <Seam art={W.seams.invitation} />
 
         <section className="scene blessing" data-sky="night">

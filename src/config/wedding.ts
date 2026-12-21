@@ -75,6 +75,8 @@ export interface WeddingConfig {
   monogram: string;
   /** Monogram logo in /public, shown on the door seal and at the end */
   logo: string;
+  /** The logo again, small (about 400 px), so the door seal appears at once; falls back to logo */
+  sealLogo?: string;
   /**
    * The printed invitation card (in /public), shown in the hero as an ancient scroll
    * that unrolls when the doors open. `alt` should repeat the card's wording.
@@ -114,6 +116,7 @@ export const wedding: WeddingConfig = {
   joiner: "with",
   monogram: "RA",
   logo: "/raabta-watercolour.webp", // from assets-source/raabta-logo.png
+  sealLogo: "/art/seal.webp", // the same logo at 400 px, for the door seal
   // cut out from assets-source/raabta-emblem.jpg; the same emblem is on the link preview (public/preview.jpg)
   emblem: { src: "/emblem.webp", width: 300, height: 464 },
   // the sheet of the painted scroll in assets-source/scroll-invite.png; its rods are public/scroll/rod-*.webp

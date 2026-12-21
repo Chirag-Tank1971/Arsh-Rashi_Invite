@@ -1,5 +1,5 @@
 /* Decorative SVG art: marigold toran, palace skyline, jharokha arch, door, diyas. */
-import { doorArt } from "@/lib/doorArt";
+import Image from "next/image";
 
 export function Toran() {
   const n = 28;
@@ -143,9 +143,14 @@ export function Palace({ id }: { id: string }) {
   );
 }
 
-/** One leaf of the palace doors, painted in watercolour (see lib/doorArt.ts). */
+/**
+ * One leaf of the palace doors, painted in watercolour. The painting is lib/doorArt.ts, rendered
+ * to public/art by scripts/paint-art.mjs: live SVG filters this big made the page slow to start.
+ */
 export function DoorArt({ side }: { side: "left" | "right" }) {
-  return <div className="door-art" dangerouslySetInnerHTML={{ __html: doorArt(side) }} />;
+  return (
+    <Image className="door-art" src={`/art/door-${side}.webp`} alt="" fill sizes="51vw" preload />
+  );
 }
 
 export function Diyas({ count = 9 }: { count?: number }) {
