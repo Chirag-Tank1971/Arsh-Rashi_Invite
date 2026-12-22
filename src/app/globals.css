@@ -739,11 +739,11 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
 .scene.raabta { padding: 0; overflow: hidden; }
 .scene.raabta > .raabta-frame { width: 100%; }
 .raabta-frame {
-  position: relative; height: 100svh; margin-inline: auto; overflow: hidden;
+  position: relative; height: 100lvh; margin-inline: auto; overflow: hidden; /* lvh: as the cards (event-cards.css) */
   container: raabta / size; background: #fbeedd;
 }
 @media (min-width: 40rem) {
-  .scene.raabta > .raabta-frame { width: min(100%, 100svh * 900 / 1949); box-shadow: 0 0 50px rgba(92, 46, 26, .22); }
+  .scene.raabta > .raabta-frame { width: min(100%, 100lvh * 900 / 1949); box-shadow: 0 0 50px rgba(92, 46, 26, .22); }
 }
 .raabta-paint {
   --pw: max(100cqw, 100cqh * 900 / 1949);

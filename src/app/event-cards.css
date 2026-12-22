@@ -9,13 +9,13 @@
   --pb: 8.5rem;         /* room for the art at the bottom */
   --px: 1.7rem;
   position: relative; isolation: isolate; overflow: hidden;
-  display: block; width: 100%; min-height: 100svh; padding: 0;
+  display: block; width: 100%; min-height: 100lvh; padding: 0;
   color: var(--ink);
   text-align: center;
 }
 .card-stage {
   position: relative; z-index: 1;
-  width: min(100%, 34rem); min-height: 100svh; margin: 0 auto;
+  width: min(100%, 34rem); min-height: 100lvh; margin: 0 auto;
   padding: var(--pt) var(--px) var(--pb);
   display: flex; flex-direction: column; justify-content: center;
 }
@@ -209,16 +209,20 @@
   display: flex !important; justify-content: center; align-items: stretch;
   padding: 0;
 }
+/* 100lvh, not svh: the screen's height with the browser's address bar slid away, as it is while
+   you scroll down through the cards. A card as tall as the screen *with* the bar (svh) left a strip
+   of the next card showing under it once the bar was gone; now, when the bar is out, it just covers
+   the bottom of the card's painting. */
 .picture-frame {
   position: relative; margin-inline: auto;
-  width: 100%; height: 100svh;
+  width: 100%; height: 100lvh;
   container: picture / size;
   background: var(--pic-bg);
 }
 .picture-art { overflow: hidden; }
 @media (min-width: 40rem) {
   .picture-frame {
-    width: min(100%, calc(100svh * var(--pic-aspect)));
+    width: min(100%, calc(100lvh * var(--pic-aspect)));
     box-shadow: 0 0 50px rgba(92, 46, 26, .22);
   }
 }
