@@ -1,166 +1,221 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { dayParts, emit, ordinal, prefersReducedMotion } from "@/lib/invite";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { dayParts, emit, ordinal } from "@/lib/invite";
 import Flourish from "./Flourish";
 
-/**
- * The clip: two Sufi dervishes whirl, then part and spin away off either side. It is the end of
- * assets-source/cards-with-names/Sufi-Whirl-Transparent.webm (4.6 s to 7.3 s, where the frame
- * is left empty), cropped to the band they dance in and made an animated WebP that plays once:
- * a transparent WebM keeps its transparency in Chrome and Firefox but not in Safari, which every
- * iPhone uses; an animated WebP is transparent in all of them. The still is its first frame.
- */
-const CLIP = "/reveal/whirl.webp";
-const STILL = "/reveal/whirl-still.webp";
-/** How far into the clip the dancers have parted enough for the date to come up between them */
-const DATE_AT = 1100;
-/** The clip's length (68 frames of 40 ms) */
-const CLIP_MS = 2720;
+/** The olive hibiscus that covers the date: assets-source/hibiscus.png, cut out of its white
+ *  (scripts/cut-hibiscus.cjs, which also makes the ivory flower the date sits on) */
+const FLOWER = { src: "/reveal/hibiscus.webp", width: 900, height: 827 };
+/** Scratch away this share of the flower and the rest of it melts, the date shown whole */
+const ENOUGH = 0.45;
+/** The scratch's radius, in CSS px: about a fingertip */
+const BRUSH = 20;
+/** The grid that keeps count of what has been scratched (cells about 9 px square on a phone) */
+const GX = 26;
+const GY = 24;
 
-type Phase = "waiting" | "playing" | "shown" | "done";
-
-/** The clip's bytes, fetched once (null if it could not be had) */
-function loadClip(clip: { current: Promise<Blob | null> | null }) {
-  return (clip.current ??= fetch(CLIP)
-    .then((r) => (r.ok ? r.blob() : null))
-    .catch(() => null));
-}
+/** loading: the flower is not yet painted · ready: waiting to be scratched · shown: the date is out */
+type Phase = "loading" | "ready" | "scratching" | "shown";
+type Point = [number, number];
 
 /**
- * The date, kept back until the guest asks: two dervishes stand between two drapes with a button
- * under them. A tap plays the clip; as the dancers whirl apart, off behind the drapes, the days
- * come up where they stood (and the bell rings, see Sfx.tsx). See ".reveal-date" in globals.css.
+ * The date, kept back until the guest asks: a large olive hibiscus, and the date is under it.
+ * The guest scratches the flower away (finger or mouse); once enough of it is gone the rest
+ * melts, the date glows and the bell rings (see Sfx.tsx). For keyboards and screen
+ * readers, a "Reveal the date" button shows when focused. See ".reveal-date" in globals.css.
  */
 export default function DateReveal({ title, days }: { title: string; days: string[] }) {
-  const [phase, setPhase] = useState<Phase>("waiting");
-  const [src, setSrc] = useState(STILL);
-  const clip = useRef<Promise<Blob | null> | null>(null);
-  const timers = useRef<number[]>([]);
-  const root = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const flower = useRef<HTMLImageElement>(null);
   const date = useRef<HTMLDivElement>(null);
+  const scratch = useRef({
+    cells: new Uint8Array(GX * GY),
+    /** the cells that count: those well inside the flower (from its picture, when painted) */
+    inside: new Uint8Array(GX * GY),
+    insideCount: 0,
+    cleared: 0,
+    down: false,
+    last: null as Point | null,
+    revealed: false,
+  });
 
-  // fetch the clip once the section is near, so the tap plays it at once
+  /** Paint the flower onto the canvas, once its picture has loaded: from then on it can be scratched */
+  function paint() {
+    const c = canvas.current;
+    const img = flower.current;
+    if (!c || !img?.complete || !img.naturalWidth || scratch.current.revealed) return;
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    c.width = Math.round(r.width * dpr);
+    c.height = Math.round(r.height * dpr);
+    c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+    // which cells of the count's grid the flower covers: its picture drawn as small as the grid
+    const s = scratch.current;
+    const grid = document.createElement("canvas");
+    grid.width = GX;
+    grid.height = GY;
+    const g = grid.getContext("2d", { willReadFrequently: true });
+    if (g) {
+      g.drawImage(img, 0, 0, GX, GY);
+      const px = g.getImageData(0, 0, GX, GY).data;
+      for (let k = 0; k < GX * GY; k++) s.inside[k] = px[k * 4 + 3] > 230 ? 1 : 0;
+    }
+    s.insideCount = s.inside.reduce((n, v) => n + v, 0);
+    if (s.insideCount < 20) { // (no reading: count the middle of the card)
+      s.inside.forEach((_, k) => {
+        const x = ((k % GX) + 0.5) / GX - 0.5;
+        const y = (Math.floor(k / GX) + 0.5) / GY - 0.5;
+        s.inside[k] = 4 * (x * x + y * y) <= 0.8 ? 1 : 0;
+      });
+      s.insideCount = s.inside.reduce((n, v) => n + v, 0);
+    }
+    setPhase((p) => (p === "loading" ? "ready" : p));
+  }
+
+  // the picture may have loaded before this page came alive
+  useEffect(() => paint(), []);
+
+  // once the date is out, take the guest's focus there (the button is gone)
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        loadClip(clip);
-      },
-      { rootMargin: "100% 0px" },
-    );
-    io.observe(el);
-    const pending = timers.current;
-    return () => {
-      io.disconnect();
-      pending.forEach(clearTimeout);
-    };
-  }, []);
+    if (phase === "shown") date.current?.focus({ preventScroll: true });
+  }, [phase]);
 
-  const shown = phase === "shown" || phase === "done";
-
-  // once the date is up, take the guest's focus there (the button is gone)
-  useEffect(() => {
-    if (shown) date.current?.focus({ preventScroll: true });
-  }, [shown]);
-
-  function show() {
+  function reveal() {
+    const s = scratch.current;
+    if (s.revealed) return;
+    s.revealed = true;
+    s.down = false;
     setPhase("shown");
     emit("date");
   }
 
-  /** Without the clip (reduced motion, or it could not load): the dancers step aside for the date */
-  function showStill() {
-    setPhase("done");
-    emit("date");
+  /** Where a pointer is, as a share of the card's width and height */
+  function at(e: { clientX: number; clientY: number }): Point {
+    const r = canvas.current!.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   }
 
-  async function reveal() {
-    if (phase !== "waiting") return;
-    if (prefersReducedMotion()) return showStill();
-    setPhase("playing");
-    const blob = await loadClip(clip);
-    if (!blob) return showStill();
-    // a fresh address, so the clip starts from its first frame (onLoad below times the date)
-    setSrc(URL.createObjectURL(blob));
+  /** Scratch a stroke from the last point to p, and count the cells it clears */
+  function scratchTo(p: Point) {
+    const c = canvas.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    const s = scratch.current;
+    const from = s.last ?? p;
+    s.last = p;
+    const { width: w, height: h } = c.getBoundingClientRect();
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = (2 * BRUSH * c.width) / w;
+    ctx.beginPath();
+    ctx.moveTo(from[0] * c.width, from[1] * c.height);
+    ctx.lineTo(p[0] * c.width + 0.01, p[1] * c.height); // (a dot, for a tap)
+    ctx.stroke();
+
+    // walk the stroke in half-brush steps, marking the cells under the brush
+    const cw = w / GX;
+    const ch = h / GY;
+    const steps = Math.max(1, Math.ceil(Math.hypot((p[0] - from[0]) * w, (p[1] - from[1]) * h) / (BRUSH / 2)));
+    for (let k = 0; k <= steps; k++) {
+      const x = (from[0] + ((p[0] - from[0]) * k) / steps) * w;
+      const y = (from[1] + ((p[1] - from[1]) * k) / steps) * h;
+      for (let j = Math.max(0, Math.floor((y - BRUSH) / ch)); j <= Math.min(GY - 1, Math.floor((y + BRUSH) / ch)); j++)
+        for (let i = Math.max(0, Math.floor((x - BRUSH) / cw)); i <= Math.min(GX - 1, Math.floor((x + BRUSH) / cw)); i++) {
+          const n = j * GX + i;
+          if (!s.inside[n] || s.cells[n] || ((i + 0.5) * cw - x) ** 2 + ((j + 0.5) * ch - y) ** 2 > BRUSH * BRUSH) continue;
+          s.cells[n] = 1;
+          s.cleared++;
+        }
+    }
+    if (s.cleared >= ENOUGH * s.insideCount) reveal();
   }
 
-  /** The clip has loaded and begins: the date comes up as the dancers part, then the clip is put away */
-  function onClipStart() {
-    if (src === STILL) return;
-    timers.current.push(
-      window.setTimeout(show, DATE_AT),
-      window.setTimeout(() => {
-        setPhase("done");
-        URL.revokeObjectURL(src);
-      }, CLIP_MS + 100),
-    );
+  function onDown(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (phase === "loading" || phase === "shown" || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scratch.current.down = true;
+    scratch.current.last = null;
+    if (phase === "ready") setPhase("scratching");
+    scratchTo(at(e));
+  }
+
+  function onMove(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (!scratch.current.down) return;
+    // every point the finger passed since the last frame, for a smooth stroke
+    const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
+    for (const ev of all.length ? all : [e.nativeEvent]) {
+      if (!scratch.current.down) break;
+      scratchTo(at(ev));
+    }
+  }
+
+  function onUp() {
+    scratch.current.down = false;
+    scratch.current.last = null;
   }
 
   const nums = days.map((d) => Number(d.slice(8, 10)));
-  const { monthYear } = dayParts(days[0]);
+  const [month, year] = dayParts(days[0]).monthYear.split(" ");
+  const shown = phase === "shown";
 
   return (
-    <div className="rd" ref={root} data-phase={phase}>
-      {/* named for screen readers only: on the page the dancers and the button say it */}
+    <div className="rd" data-phase={phase}>
+      {/* named for screen readers only: on the page the flower and its hint say it */}
       <h2 className="sr-only">{title}</h2>
       <Flourish id="rd" className="rd-flourish" />
 
-      <div className="rd-stage">
-        {/* the date, under the dancers: they whirl away over it */}
-        <div className="rd-date" ref={date} tabIndex={-1}>
-          {shown && (
-            <>
-              <p className="rd-days">
-                {nums.map((n, i) => (
-                  <span key={n}>
-                    {i > 0 && <span className="rd-amp"> &amp; </span>}
-                    {n}
-                    <sup>{ordinal(n)}</sup>
-                  </span>
-                ))}
-              </p>
-              <p className="rd-month">{monthYear}</p>
-            </>
-          )}
+      <div className="rd-card">
+        {/* the date, on an ivory flower under the olive one */}
+        <div className="rd-date" ref={date} tabIndex={-1} aria-hidden={!shown}>
+          <p className="rd-days">
+            {nums.map((n, i) => (
+              <span key={n} className="rd-day">
+                {i > 0 && <span className="rd-amp"> &amp; </span>}
+                {n}
+                <sup>{ordinal(n)}</sup>
+              </span>
+            ))}
+          </p>
+          <p className="rd-month">
+            {month} <span className="rd-year">{year}</span>
+          </p>
         </div>
-        {phase !== "done" && (
-          // eslint-disable-next-line @next/next/no-img-element -- an animated clip, swapped in on a tap
-          <img
-            className="rd-whirl"
-            src={src}
-            width={720}
-            height={400}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            onLoad={onClipStart}
-          />
-        )}
+        {/* the flower's picture: shown until it is painted onto the canvas, which is what is scratched */}
+        <Image
+          ref={flower}
+          className="rd-cover"
+          src={FLOWER.src}
+          width={FLOWER.width}
+          height={FLOWER.height}
+          alt=""
+          sizes="(max-width: 30rem) 88vw, 26rem"
+          onLoad={paint}
+          onError={() => setPhase("shown")}
+        />
+        <canvas
+          ref={canvas}
+          className="rd-scratch"
+          aria-hidden="true"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        />
       </div>
 
-      {/* the drapes either side, over the stage: the dancers whirl off behind them. The picture is
-          the left drape (cut from assets-source/curtain.png, its paper made clear); the right is it
-          mirrored. */}
-      {(["l", "r"] as const).map((side) => (
-        <Image
-          key={side}
-          className={`rd-curtain rd-curtain-${side}`}
-          src="/reveal/curtain.webp"
-          width={388}
-          height={1200}
-          alt=""
-          sizes="(max-width: 44rem) 30vw, 12rem"
-        />
-      ))}
-
-      <button type="button" className="btn btn-solid rd-btn" onClick={reveal} disabled={phase !== "waiting"}>
-        Reveal the date
-      </button>
+      <p className="rd-hint" aria-hidden="true">
+        Scratch the flower to reveal the date
+      </p>
+      {!shown && (
+        <button type="button" className="rd-key" onClick={reveal}>
+          Reveal the date
+        </button>
+      )}
     </div>
   );
 }

@@ -71,6 +71,8 @@ export interface WeddingEvent {
     paper?: string;
     /** The painting at the foot of the card, brought to life on scroll (components/CardScene.tsx) */
     scene?: CardScene;
+    /** Small movements on the picture: lanterns, trees, stars, smoke, petals (components/CardLife.tsx) */
+    life?: CardLife;
     /** For a picture without words: the card's wording, written over its blank space as text */
     copy?: CardCopy;
   };
@@ -89,8 +91,9 @@ export interface CardCopy {
   accent: string;
   /** Text size, 1 = normal; smaller for a tight space */
   scale?: number;
-  /** The function's name, in script. The day, month, time (or the schedule) and the venue are
-   *  written from the event's own date, start, schedule and venue. */
+  /** The function's name, in script. The line under it, the day, month, time (or the schedule)
+   *  and the venue are written from the event's own tagline, date, start, schedule, venue and
+   *  address. */
   title: string;
 }
 
@@ -120,6 +123,29 @@ export interface CardScene {
   sway?: [number, number, number, number][];
   /** Boats lifted out of the painting that float along: drift in % of the picture's width */
   boats?: { src: string; area: [number, number, number, number]; drift: number; dur: number }[];
+}
+
+/**
+ * Small movements laid on a card picture (components/CardLife.tsx). Every position is in % of
+ * the picture: area is [x, y, width, height]. The pictures of the parts that move are cut from
+ * the card by scripts/card-life.cjs, which also prints these values.
+ */
+export interface CardLife {
+  /** The wall behind the swinging parts, painted in, so they never show twice */
+  wall?: { src: string; area: [number, number, number, number] };
+  /** Lanterns lifted out of the picture that swing on their chains: about `pivot` (in % of
+   *  their own area), `deg` each way, there and back in twice `dur` seconds */
+  swing?: { src: string; area: [number, number, number, number]; pivot: [number, number]; deg: number; dur: number }[];
+  /** Trees that sway in a breeze: their tops swing `amp` (% of the picture's width) each way,
+   *  their feet stay put */
+  sway?: { src: string; area: [number, number, number, number]; amp: number; dur: number }[];
+  /** The painted stars, twinkling now and then: [x, y, size] (size in % of the width) */
+  stars?: [number, number, number][];
+  /** Stage smoke rolling in from both sides, low down: its wisps (three, one under another) and
+   *  the band it fills, [top, bottom]; `thick` (0 to 1, 1 if left out) thins it */
+  smoke?: { src: string; band: [number, number]; thick?: number };
+  /** Petals drifting down over the whole picture, in this colour */
+  petals?: string;
 }
 
 /** The wording on the hero scroll, top to bottom, shown exactly as written here (capitals
@@ -266,10 +292,11 @@ export const wedding: WeddingConfig = {
       date: "2027-02-19",
       start: "11:30",
       end: "15:30",
-      venue: "Park Plaza",
-      address: "Chandigarh Zirakpur",
-      title: "Turkish Themed Mehendi",
-      tagline: "A day of colours, culture and celebration as we adorn our hands with love and joy!",
+      venue: "Backlawn, Park Plaza",
+      address: "Zirakpur",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Park+Plaza%2C+Chandigarh+Zirakpur",
+      title: "Turkish Tales and Henna Trails",
+      tagline: "Where Turkish allure meets the colors of celebration",
       closingLine: "Let's paint the day in joy!",
       dressCode: "Turkish Chic",
       image: {
@@ -278,13 +305,27 @@ export const wedding: WeddingConfig = {
         height: 2340,
         background: "#f1e6d4",
         alt: "Watercolour of women applying mehendi on cushions and rugs, under a Turkish tiled arch hung with mosaic lanterns and bougainvillea.",
-        // inside the arch, from just below the lanterns, above the women's heads
+        // inside the arch: the date between the lowest lanterns (they end about 32% down), the
+        // title below them, and the buttons ending well above the women's heads (about 71% down)
         copy: {
-          box: [34, 59, 20, 80],
+          box: [27, 66, 20, 80],
           tone: "dark",
           accent: "#1f5466",
-          scale: 0.9,
-          title: "Mehendi",
+          scale: 0.86,
+          title: "Turkish Tales and Henna Trails",
+        },
+        // the seven lanterns swing a little on their chains (a longer chain, slower and less far)
+        life: {
+          wall: { src: "/events/life/mehendi-wall.webp", area: [12.87, 3.85, 64.07, 29.06] },
+          swing: [
+            { src: "/events/life/mehendi-lantern-1.webp", area: [13.15, 4.27, 8.61, 11.03], pivot: [52.15, 1.55], deg: 3, dur: 3.7 },
+            { src: "/events/life/mehendi-lantern-2.webp", area: [23.15, 10.09, 9.54, 22.44], pivot: [49.03, 0.76], deg: 1.2, dur: 5.3 },
+            { src: "/events/life/mehendi-lantern-3.webp", area: [31.02, 17.05, 8.43, 9.74], pivot: [51.1, 1.75], deg: 3.4, dur: 3.5 },
+            { src: "/events/life/mehendi-lantern-4.webp", area: [67.59, 4.02, 9.07, 14.02], pivot: [49.49, 1.22], deg: 2.1, dur: 4.1 },
+            { src: "/events/life/mehendi-lantern-5.webp", area: [58.7, 18.12, 6.67, 6.84], pivot: [50.69, 2.5], deg: 5.4, dur: 3.2 },
+            { src: "/events/life/mehendi-lantern-6.webp", area: [63.8, 20.26, 8.43, 8.25], pivot: [51.1, 2.07], deg: 5.5, dur: 3.3 },
+            { src: "/events/life/mehendi-lantern-7.webp", area: [70.46, 23.85, 6.2, 8.93], pivot: [50, 1.91], deg: 5, dur: 3.4 },
+          ],
         },
       },
     },
@@ -294,10 +335,11 @@ export const wedding: WeddingConfig = {
       date: "2027-02-19",
       start: "19:00",
       end: "23:30",
-      venue: "SOHO Gardens",
-      address: "Sector 32, Panchkula",
-      title: "Cocktail",
-      tagline: "An evening of music, dance and a little filmi drama",
+      venue: "Soho Gardens",
+      address: "Panchkula",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=SOHO+Gardens%2C+Sector+32%2C+Panchkula",
+      title: "The Golden Hour",
+      tagline: "An evening of golden glamour and sparkling spirits.",
       closingLine: "Bring your best moves!",
       dressCode: "Cocktail glam",
       image: {
@@ -312,7 +354,12 @@ export const wedding: WeddingConfig = {
           tone: "light",
           accent: "#e8c779",
           scale: 1.05,
-          title: "Cocktail Night",
+          title: "The Golden Hour",
+        },
+        // the stars twinkle, and smoke rolls in from the sides round the dancers' feet
+        life: {
+          stars: [[38.24, 16.45, 2.6], [70.09, 16.75, 2.2], [49.44, 17.09, 2.2], [63.8, 18.68, 2.2], [30.37, 19.19, 2.2], [52.69, 20.17, 2.2], [40.74, 20.47, 2.2], [56.76, 20.9, 2.2], [44.26, 21.15, 2.2], [83.06, 21.24, 1.8], [88.52, 21.97, 2.2], [57.96, 22.61, 2.2], [27.41, 22.82, 2.2], [87.04, 23.89, 2.2], [81.57, 24.02, 2.2], [46.67, 24.15, 2.2], [77.87, 24.79, 2.2], [61.94, 25.85, 2.6], [78.7, 27.65, 2.2], [84.63, 27.82, 2.2], [88.52, 31.28, 2.2], [12.5, 44.49, 2.6], [13.7, 50.09, 2.2], [15.93, 53.42, 2.2], [40.56, 55, 2.2], [36.76, 56.41, 2.6], [27.69, 62.05, 2.6], [13.7, 63.93, 2.6], [31.85, 65.81, 2.6], [62.69, 68.85, 2.6]],
+          smoke: { src: "/events/life/cocktail-smoke.webp", band: [84, 100] },
         },
       },
     },
@@ -322,25 +369,34 @@ export const wedding: WeddingConfig = {
       date: "2027-02-20",
       start: "10:30",
       end: "13:30",
-      venue: "Holiday Inn by IHG",
-      address: "Chandigarh Zirakpur",
-      title: "Haldi by the Pool",
-      tagline: "A sunny morning of turmeric, laughter and blessings for the couple",
+      venue: "Poolside, Holiday Inn",
+      address: "Zirakpur",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Holiday+Inn+by+IHG%2C+Chandigarh+Zirakpur",
+      title: "Turmeric Tales",
+      tagline: "Celebrating the glow of togetherness",
       closingLine: "Come ready to turn a little golden!",
       dressCode: "Shades of yellow",
       image: {
-        src: "/events/haldi.webp", // from assets-source/cards-with-names/Haldi.png
-        width: 1080,
-        height: 2340,
-        background: "#f6ebcf",
-        alt: "Watercolour of the bride in yellow with friends applying haldi beside a pool, under marigold garlands and palms.",
-        // the pale sky between the garlands and the palms, from just below the garlands, above the bride
+        src: "/events/haldi-couple.webp", // from assets-source/cards-with-names/Haldi-couple.png
+        width: 738,
+        height: 1600,
+        background: "#fdf8ec",
+        alt: "Watercolour of the bride and groom in yellow on a sofa beside a pool, friends in orange applying haldi to them, under marigold garlands, white arches and palms.",
+        // the pale sky between the garlands and the palms: the date between the garlands' two
+        // hanging strands (they end about 11% down), the buttons well above the couple's heads (56%)
         copy: {
-          box: [17, 46, 23, 77],
+          box: [14, 52, 23, 77],
           tone: "dark",
           accent: "#8a4f0a",
           scale: 0.86,
-          title: "Haldi",
+          title: "Turmeric Tales",
+        },
+        // the palms and banana leaves down each side sway a little in a breeze
+        life: {
+          sway: [
+            { src: "/events/life/haldi-trees-l.webp", area: [-1.9, 14.38, 27.91, 43.75], amp: 1.36, dur: 4.6 },
+            { src: "/events/life/haldi-trees-r.webp", area: [73.98, 14.38, 27.91, 43.75], amp: 1.36, dur: 5.2 },
+          ],
         },
       },
     },
@@ -351,9 +407,9 @@ export const wedding: WeddingConfig = {
       start: "20:00",
       end: "02:00",
       venue: "AKM Resorts",
-      address: "Patiala Road, Zirakpur",
-      title: "Varmala & Phere",
-      tagline: "Two families, one sacred fire and seven vows",
+      address: "Patiala Zirakpur Highway",
+      title: "The Wedding Chapter",
+      tagline: "Two hearts, one story and a forever waiting to unfold.",
       closingLine: "Your blessings are our greatest gift",
       dressCode: "Indian traditional",
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
@@ -365,13 +421,19 @@ export const wedding: WeddingConfig = {
         background: "#0b0f1b",
         alt: "Watercolour of the bride and groom at a red wedding mandap hung with marigold strings under a starry night sky, family around them.",
         // the night sky above the mandap, from just below the blossom, clear of the bells at the side
-        // (wide: the schedule's lines are long)
+        // (wide: the schedule's lines are long). A touch smaller since the line under the title and
+        // the town were added, so the buttons still end above the mandap's dome (about 53% down)
         copy: {
           box: [10, 45.5, 13, 87],
           tone: "light",
           accent: "#f0c97a",
-          scale: 1,
-          title: "Wedding",
+          scale: 0.92,
+          title: "The Wedding Chapter",
+        },
+        // the stars twinkle, and red petals drift down from above
+        life: {
+          stars: [[70.09, 12.01, 2.2], [79.35, 12.05, 2.2], [59.81, 14.74, 2.2], [63.7, 15.51, 2.2], [77.04, 15.68, 2.2], [30.46, 16.41, 2.2], [56.76, 19.57, 2.2], [44.26, 19.91, 2.2], [83.06, 20.17, 2.2], [88.52, 21.32, 2.2], [77.59, 22.01, 2.2], [67.59, 22.91, 2.2], [27.31, 22.91, 2.2], [79.35, 23.72, 2.2], [86.94, 25, 2.6], [81.67, 25.13, 2.2], [46.76, 25.3, 2.2], [93.06, 25.43, 2.2], [77.96, 26.5, 2.2], [93.06, 29.02, 1.8], [84.63, 29.83, 1.8], [88.43, 33.08, 2.2], [12.59, 45.43, 2.6], [77.5, 46.11, 2.2], [42.41, 51.5, 2.2], [34.54, 51.79, 2.2], [15.93, 52.65, 2.6], [24.72, 52.82, 2.2], [40.56, 53.38, 2.6], [35.09, 53.89, 2.6]],
+          petals: "#c41230",
         },
       },
     },

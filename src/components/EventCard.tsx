@@ -3,6 +3,7 @@ import type { EventTheme, WeddingEvent } from "@/config/wedding";
 import { dayParts, formatTime, mapsUrl, ordinal } from "@/lib/invite";
 import EventArt, { Divider, EventBackdrop } from "./EventArt";
 import CalendarButton from "./CalendarButton";
+import CardLife from "./CardLife";
 import CardScene from "./CardScene";
 import CardVideo from "./CardVideo";
 
@@ -93,6 +94,8 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                 sizes="(max-width: 40rem) 100vw, 50svh"
               />
             )}
+            {/* swinging lanterns, swaying trees, twinkling stars, smoke, petals (image.life) */}
+            {ev.image.life && <CardLife life={ev.image.life} />}
             {ev.image.glows?.map(([x, y, size], i) => (
               <span
                 key={i}
@@ -138,11 +141,13 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                   </p>
                   <p className="pt-line pt-caps pt-month" style={line()}>{day.monthYear}</p>
                   <h2 className="pt-line pt-title" id={headingId} style={line()}>{copy.title}</h2>
+                  {ev.tagline && <p className="pt-line pt-tagline" style={line()}>{ev.tagline}</p>}
                   {times.map((t, i) => (
                     <p key={t} className={`pt-line pt-caps pt-time${i === 0 ? " pt-gap" : ""}`} style={line()}>{t}</p>
                   ))}
                   <p className="pt-line pt-caps pt-gap" style={line()}>Venue :-</p>
                   <p className="pt-line pt-caps" style={line()}>{ev.venue}</p>
+                  {ev.address && <p className="pt-line pt-caps" style={line()}>{ev.address}</p>}
                   {/* the buttons follow the venue, so the wording and they can never overlap */}
                   <div className="picture-actions pt-actions">{actions}</div>
                 </div>

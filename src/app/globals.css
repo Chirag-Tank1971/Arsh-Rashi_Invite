@@ -217,19 +217,25 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 /* ---------- hero scroll (components/HeroScroll.tsx, ScrollRibbon.tsx) ----------
    The first screen is the garden painting with its scroll (assets-source/scroll-v3, 1080 × 2340;
    --u is one of its pixels), filling the screen: on a phone it covers it, cropped a little at the
-   edges; on a wide screen it stands the screen's height in the middle. It is in three layers
-   (scripts/scroll-layers.cjs): the garden with the top roller (rows 270–385), the paper (rows
-   386–1966) and the bottom roller (body rows 1962–2074).
+   edges; on a wide screen it stands the screen's height in the middle. It is in four layers
+   (scripts/scroll-layers.cjs): the garden, the paper (rows 386–1966), the top roller (body rows
+   269–384) and the bottom roller (body rows 1962–2074).
    The section is a tall track; the painting stays pinned (.hs-stage) while --roll runs 0 → 1
-   (ScrollRibbon.tsx, from how far through the section you are), then the page moves on.
-   At 0 the bottom roller lies against the top one (1576 rows up from its place), sealed; as
-   --roll grows the seal lifts off and the roller drops back to its place, the paper and its
-   writing uncovered above it. */
+   (ScrollRibbon.tsx, from how far through the section you are, eased), then the page moves on.
+   At 0 the two rollers lie together across the middle of the painting (and of the screen), the
+   top one 785 rows down from its place and the bottom one 792 rows up, sealed; as --roll grows
+   the seal lifts off and they part, back to their places, the paper and its writing uncovered
+   between them from the middle out. The track is long so the opening takes its time. */
 @property --roll { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 .hero.hero-scroll {
-  padding: 0; height: 260lvh; min-height: 0; display: block;
+  padding: 0; height: 420lvh; min-height: 0; display: block;
   overflow: clip; /* not hidden: that would make it a scroller and the stage could not stay pinned */
+  /* the garden at the foot of the painting dissolves into the paper as the page moves on to the
+     date, instead of ending on a hard line. Only the track's last 10lvh is faded, so the pinned
+     painting stays whole while the scroll opens; eased stops, as at the cards' edges. */
+  -webkit-mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .3) 3lvh, rgba(0, 0, 0, .75) 6lvh, #000 10lvh);
+          mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .3) 3lvh, rgba(0, 0, 0, .75) 6lvh, #000 10lvh);
 }
 .hero-scroll > .hs-stage {
   position: sticky; top: 0; width: 100%; height: 100lvh;
@@ -249,20 +255,27 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 }
 .scroll > * { --u: calc(100cqw / 1080); } /* one painting pixel */
 .hs-paint { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-/* the paper, shown from under the top roller down to the dropping bottom roller (tucked a few
-   rows under it). The picture is a layer of its own, so following the clip repaints nothing. */
+/* the paper, shown between the parting rollers (tucked a few rows under each). The picture is a
+   layer of its own, so following the clip repaints nothing. */
 .hs-paper {
   position: absolute; z-index: 1; pointer-events: none;
   left: calc(120 * var(--u)); top: calc(386 * var(--u)); width: calc(845 * var(--u));
-  clip-path: inset(0 0 calc(max(0, 1575 - 1576 * var(--roll)) * var(--u)) 0);
+  clip-path: inset(calc(max(0, 785 * (1 - var(--roll)) - 4) * var(--u)) 0
+                   calc(max(0, 792 * (1 - var(--roll)) - 2) * var(--u)) 0);
 }
 .hs-paper img, .hs-roller img { display: block; width: 100%; height: auto; will-change: transform; }
-/* the bottom roller, in its place at --roll 1 */
+/* the rollers, each in its place at --roll 1: the bottom one … */
 .hs-roller {
   position: absolute; z-index: 2; pointer-events: none;
   left: calc(40 * var(--u)); top: calc(1958 * var(--u)); width: calc(1000 * var(--u));
-  transform: translateY(calc(-1576 * (1 - var(--roll)) * var(--u)));
+  transform: translateY(calc(-792 * (1 - var(--roll)) * var(--u)));
   filter: drop-shadow(0 calc(8 * var(--u)) calc(10 * var(--u)) rgba(70, 50, 25, .3));
+  will-change: transform; /* (moved by the compositor, its shadow not redrawn) */
+}
+/* … and the top one */
+.hs-roller.hs-roller-top {
+  top: calc(262 * var(--u));
+  transform: translateY(calc(785 * (1 - var(--roll)) * var(--u)));
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll { --roll: 1 !important; }
@@ -272,15 +285,15 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 }
 
 /* ---- the wax seal on the closed scroll (components/ScrollRibbon.tsx) ----
-   Centred on the join of the two rollers (row 386). As you begin to scroll (or tap it), it
-   lifts off; then the scroll unrolls. */
+   Centred on the join of the two rollers (row 1170, the painting's middle). As you begin to
+   scroll (or tap it), it lifts off; then the scroll unrolls. */
 .hs-tie {
-  position: absolute; z-index: 4; left: calc(390 * var(--u)); top: calc(260 * var(--u));
+  position: absolute; z-index: 4; left: calc(390 * var(--u)); top: calc(1040 * var(--u));
   width: calc(300 * var(--u)); height: calc(260 * var(--u));
   padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .hs-tie:focus-visible { outline: 2px solid #b8862f; outline-offset: 4px; border-radius: 12px; }
-.hs-seal { position: absolute; display: block; pointer-events: none; left: calc(10 * var(--u)); top: calc(1 * var(--u)); width: calc(280 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(60, 10, 20, .45)); }
+.hs-seal { position: absolute; display: block; pointer-events: none; left: calc(10 * var(--u)); top: calc(9 * var(--u)); width: calc(280 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(60, 10, 20, .45)); }
 .hs-seal img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
   /* waiting: the seal swells a little now and then, asking to be opened */
@@ -291,12 +304,12 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .hs-tie .hs-seal { transition: scale .45s cubic-bezier(.3, 1.6, .5, 1) .15s, opacity .4s ease .4s, translate .6s ease .2s; }
 .hs-tie.untied .hs-seal { scale: 1.25; translate: 0 calc(-40 * var(--u)); opacity: 0; }
 
-/* ---- on the wall under the closed scroll: a gold flourish over a hint, centred between the
-   scroll and the grass (it fades as the scroll opens: ScrollRibbon writes .hs-words' opacity) ---- */
+/* ---- on the wall under the closed scroll: a gold flourish over a hint, between the scroll and
+   the grass (it fades as the scroll opens: ScrollRibbon writes .hs-words' opacity) ---- */
 .hs-words { position: absolute; z-index: 3; inset: 0; pointer-events: none; will-change: opacity; }
 .hs-flourish { width: calc(420 * var(--u)); }
 .hs-hint {
-  position: absolute; left: calc(200 * var(--u)); right: calc(200 * var(--u)); top: calc(1110 * var(--u));
+  position: absolute; left: calc(200 * var(--u)); right: calc(200 * var(--u)); top: calc(1380 * var(--u));
   margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(26 * var(--u));
   font: 600 calc(30 * var(--u)) / 1 var(--serif); letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: var(--gold-ink);
 }
@@ -431,8 +444,9 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
    Real text, sized in painting pixels so it keeps its place on the paper at any width.
    It sits inside the paper's painted green frame (x 193–888, rows 414–1945; the box is
    x 215–865, rows 489–1878, clear of the frame's ornaments) and is clipped as the paper is, so it
-   is uncovered above the bottom roller as it drops (its top at row 386 + 1576·roll). Under the
-   roller (z-index 2). ScrollRibbon.tsx knows the box's top row too.
+   is uncovered between the rollers as they part (the top one's lower edge at row
+   385 + 785·(1 − roll), the bottom one's upper edge at 1962 − 792·(1 − roll)). Under the rollers
+   (z-index 2). ScrollRibbon.tsx knows the box's top row too.
    The lines are written as wedding.ts gives them (capitals included), all one size, in Abhaya
    Libre and soft olive inks, after the couple's mockup; the room between them (in painting
    pixels, below) sets Ganesh ji and the invocation at the top, the hosts' five lines together,
@@ -445,8 +459,8 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
   --st-gold: #75653f;  /* muted gold, for #RAabta */
   position: absolute; z-index: 1; top: calc(489 * var(--u)); bottom: calc(462 * var(--u));
   left: calc(215 * var(--u)); right: calc(215 * var(--u));
-  clip-path: inset(calc(-40 * var(--u)) calc(-40 * var(--u))
-                   calc(max(-40, 1492 - 1576 * var(--roll)) * var(--u)) calc(-40 * var(--u)));
+  clip-path: inset(calc(max(-40, 785 * (1 - var(--roll)) - 104) * var(--u)) calc(-40 * var(--u))
+                   calc(max(-40, 792 * (1 - var(--roll)) - 84) * var(--u)) calc(-40 * var(--u)));
 }
 /* a layer of its own, so the clip above can follow the scrolling without redrawing the text */
 .scroll-lines {
@@ -490,72 +504,100 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 }
 
 /* ---------- the date, revealed (components/DateReveal.tsx) ----------
-   Two dervishes stand on the page (the clip's first frame) over a button. A tap plays the clip
-   (2.7 s): they whirl, part and spin away off either side, and the days come up where they stood,
-   beneath them, so they whirl away over it. The stage is the clip's band (720 × 400), between two
-   painted drapes that run the section's full height: the dancers spin off behind them.
-   --stage: the stage's width, most of a phone's (so the dancers start clear of the drapes'
-   hanging lamps), at most 44rem. */
-/* only as tall as the dancers and the button, not a whole screen like the other scenes; the
-   padding is the .rd's, so the drapes reach its top and bottom */
+   A scratch card: a large olive hibiscus (public/reveal/hibiscus.webp, painted onto a canvas),
+   the date on an ivory flower of the same shape beneath it. The guest scratches the flower away;
+   once enough is gone the rest melts and the date glows. */
+/* only as tall as the flower and its hint, not a whole screen like the other scenes */
 .scene.reveal-date { min-height: 0; padding: 0; }
 .reveal-date > .rd {
-  --stage: min(80%, 44rem);
   position: relative; width: 100%; padding: 2rem 0 2.5rem;
-  overflow: clip; /* the drapes run off the sides of a phone */
   display: flex; flex-direction: column; align-items: center;
 }
 .rd-flourish { width: min(13rem, 56vw); margin-bottom: .4rem; }
-.rd-stage { position: relative; width: var(--stage); aspect-ratio: 720 / 400; }
-/* The drapes (public/reveal/curtain.webp, the right one the left mirrored), as tall as the
-   section. Their fabric is the inner 80% of the picture (the rest is hanging lamps): placed so
-   it reaches 4% of the stage in, over the edges where the dancers leave. Their top, bottom and
-   outer (cut) edges fade into the paper. */
-.rd-curtain {
-  position: absolute; z-index: 1; top: 0; height: 100%; width: auto; max-width: none;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 92%, transparent), linear-gradient(to right, transparent, #000 22%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 92%, transparent), linear-gradient(to right, transparent, #000 22%);
-          mask-composite: intersect;
+
+/* the card: the flower. Its type is sized by its width (cqw), so the date fits the flower on any
+   screen */
+.rd-card {
+  position: relative; width: min(88vw, 26rem); aspect-ratio: 900 / 827;
+  container-type: inline-size;
 }
-.rd-curtain-l { left: calc(50% - .46 * var(--stage)); translate: -80% 0; }
-.rd-curtain-r { right: calc(50% - .46 * var(--stage)); translate: 80% 0; scale: -1 1; }
-.rd-whirl {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-          mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-}
+.rd-date, .rd-cover, .rd-scratch { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the date's flower: ivory, warmer to its edge, ringed in gold (public/reveal/hibiscus-under.webp).
+   The date sits in the flower's broad middle: a little above its centre (its lowest petal is
+   narrow) and a little right of it */
 .rd-date {
-  position: absolute; inset: 0; outline: none;
+  outline: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 0 6cqw 2cqw;
+  background: url(/reveal/hibiscus-under.webp) center / 100% 100% no-repeat;
 }
-/* sized to fit between the drapes (on a phone the days are 4.1em wide, the gap about 65vw) */
-.rd-days { font-family: var(--script); font-size: clamp(3rem, 14.5vw, 5.4rem); line-height: 1.1; color: var(--wine); padding: 0 .2em; }
+/* nothing of the date until the flower is over it */
+.rd[data-phase="loading"] .rd-date { visibility: hidden; }
+/* the flower's picture stands in until the canvas has it, then hides (else scratching would find it) */
+.rd:not([data-phase="loading"]) .rd-cover { visibility: hidden; }
+.rd-scratch {
+  touch-action: none; /* a finger on the flower scratches; it does not scroll the page */
+  cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: opacity .8s ease;
+}
+.rd[data-phase="scratching"] .rd-scratch { cursor: grabbing; }
+.rd[data-phase="loading"] .rd-scratch,
+.rd[data-phase="shown"] .rd-scratch { pointer-events: none; }
+/* scratched enough: what is left of the flower melts away */
+.rd[data-phase="shown"] .rd-scratch { opacity: 0; }
+
+/* the days side by side, across the flower's broad middle */
+.rd-days {
+  display: flex; align-items: baseline; justify-content: center;
+  font-family: var(--script); font-size: 15cqw; line-height: 1; color: var(--wine);
+}
+.rd-day { padding: 0 .12em; }
 /* "th" clear of the numeral's last stroke */
 .rd-days sup { font-size: .38em; line-height: 1; vertical-align: top; position: relative; top: .3em; margin-left: .35em; }
-.rd-amp { font-size: .6em; color: var(--gold-ink); }
+/* (raised to the numerals' middle) */
+.rd-amp { font-size: .5em; line-height: 1; color: var(--gold-ink); position: relative; top: -.6em; }
 .rd-month {
-  margin-top: .3rem; color: var(--wine);
-  font: 500 clamp(.95rem, 4.2vw, 1.15rem) / 1.3 var(--font-lora), Georgia, serif;
-  letter-spacing: .32em; text-indent: .32em; text-transform: uppercase;
+  margin-top: 3cqw; color: var(--wine);
+  font: 500 5.6cqw / 1.25 var(--font-lora), Georgia, serif;
+  letter-spacing: .3em; text-indent: .3em; text-transform: uppercase;
 }
-/* (under .rd: .btn, further down, would otherwise take its colours back) */
-.rd .rd-btn {
-  margin-top: 1.4rem; min-width: 12rem;
-  background: var(--kumkum); border-color: var(--kumkum); color: var(--ivory);
-  transition: background-color .2s, opacity .4s ease, translate .4s ease;
+.rd-year { display: block; font-size: .85em; color: var(--gold-ink); }
+
+.rd-hint {
+  margin-top: 1rem; color: var(--gold-ink);
+  font: italic 400 .98rem / 1.4 var(--font-lora), Georgia, serif;
+  transition: opacity .5s ease;
 }
-.rd .rd-btn:hover { background: var(--kumkum-deep); }
-/* once tapped, the button goes (its room kept, so nothing below jumps) */
-.rd:not([data-phase="waiting"]) .rd-btn { opacity: 0; translate: 0 .6rem; pointer-events: none; }
+.rd[data-phase="shown"] .rd-hint { opacity: 0; } /* (its room kept, so nothing below jumps) */
+/* for keyboards and screen readers: hidden until focused */
+.rd-key {
+  margin-top: .6rem; padding: .55rem 1.2rem; border: 0; border-radius: 99px;
+  background: var(--kumkum); color: var(--ivory); font: 500 .95rem var(--font-lora), Georgia, serif;
+}
+.rd-key:not(:focus-visible) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* the days bloom up between the parting dancers, the month after them */
-  .rd-days { animation: rd-bloom 1.3s cubic-bezier(.22, .76, .25, 1) both; }
-  .rd-month { animation: rd-rise 1s cubic-bezier(.22, .76, .25, 1) .35s both; }
+  /* waiting: a gleam passes over the flower now and then, asking to be scratched */
+  .rd-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 246, 214, .5) 50%, transparent 65%) no-repeat 100% 0 / 300% 100%;
+    -webkit-mask: url(/reveal/hibiscus.webp) center / 100% 100% no-repeat;
+            mask: url(/reveal/hibiscus.webp) center / 100% 100% no-repeat;
+  }
+  .rd[data-phase="ready"] .rd-card::after { opacity: 1; animation: rd-gleam 3.6s ease-in-out 1s infinite; }
+  /* revealed: the date glows up once */
+  .rd[data-phase="shown"] .rd-days,
+  .rd[data-phase="shown"] .rd-month { animation: rd-glow 1.6s cubic-bezier(.22, .76, .25, 1) both; }
 }
-@keyframes rd-bloom { from { opacity: 0; scale: .7; filter: blur(6px); } to { opacity: 1; scale: 1; filter: none; } }
-@keyframes rd-rise { from { opacity: 0; translate: 0 .8em; } to { opacity: 1; translate: none; } }
+@keyframes rd-gleam { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0 0; } }
+@keyframes rd-glow {
+  0% { scale: 1; text-shadow: 0 0 0 transparent; }
+  35% { scale: 1.06; text-shadow: 0 0 .3em rgba(214, 170, 80, .75); }
+  100% { scale: 1; text-shadow: 0 0 0 transparent; }
+}
 
 /* invitation */
 .invitation { min-height: 90svh; }

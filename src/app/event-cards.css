@@ -218,12 +218,25 @@
   width: 100%; height: 100lvh;
   container: picture / size;
   background: var(--pic-bg);
+  /* Soft edges: the painting dissolves into the paper at its top and bottom, like watercolour
+     bleeding out on a sheet, so no hard line shows where one section meets the next. Eased
+     stops: a straight ramp leaves a faint line where it ends. Short enough (8%) to keep clear
+     of each card's wording. */
+  --edges: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .3) 2.5%, rgba(0, 0, 0, .75) 5%, #000 8%,
+                           #000 92%, rgba(0, 0, 0, .75) 95%, rgba(0, 0, 0, .3) 97.5%, transparent);
+  -webkit-mask-image: var(--edges);
+          mask-image: var(--edges);
 }
 .picture-art { overflow: hidden; }
 @media (min-width: 40rem) {
+  /* framed in the middle of a wide screen: its sides feather into the paper too (a mask would
+     cut off a drop shadow, so there is none) */
   .picture-frame {
     width: min(100%, calc(100lvh * var(--pic-aspect)));
-    box-shadow: 0 0 50px rgba(92, 46, 26, .22);
+    -webkit-mask-image: var(--edges), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-image: var(--edges), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+            mask-composite: intersect;
   }
 }
 .picture-card {
@@ -240,11 +253,11 @@
   position: absolute; left: 0; right: 0;
   top: calc((100cqh - var(--hi)) * .45 + var(--hi) * var(--at));
   transform: translateY(-50%); /* not `translate`: the scroll reveal (Reveal.tsx) animates that one */
-  display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; padding: 0 1rem;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; padding: 0 1rem;
 }
 /* smaller and quieter than ordinary buttons: they belong to the stationery */
 .picture-actions .btn {
-  min-height: 2.35rem; padding: .2rem 1rem; font-size: .95rem; letter-spacing: .01em;
+  min-height: 1.95rem; padding: .1rem .85rem; font-size: .8rem; letter-spacing: .02em;
   color: #5c1a2b; background: rgba(255, 250, 242, .85); border-color: rgba(184, 134, 47, .8);
   box-shadow: 0 3px 10px rgba(60, 20, 30, .14);
 }
@@ -289,9 +302,10 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
   container-type: inline-size;
 }
 /* Set like the printed card, in one ink (the card's accent): the day in script with its ordinal
-   raised beside it, the month in capitals, the function's name in script, then its time and the
-   venue in capitals, with air between the groups. The wording starts at the top of the box (the
-   top of the picture's clear space) and runs down. */
+   raised beside it, the month in capitals, the function's name in script with its line in italic
+   under it, then its time and the venue (place, then town) in capitals, with air between the
+   groups. The wording starts at the top of the box (the top of the picture's clear space) and
+   runs down. */
 .pt-box {
   position: absolute;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -308,8 +322,13 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 /* event name: calligraphy script (Candlescript if installed, else the Pinyon Script stand-in) */
 .pt-title {
   font-family: "Candlescript", var(--font-heading), cursive;
-  font-size: 10.6em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
-  padding-inline: .15em; white-space: nowrap;
+  font-size: 8em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
+  padding-inline: .15em; text-wrap: balance; /* a long name breaks into two even lines */
+}
+/* the line under the function's name: Lora italic, small, on as many lines as it needs */
+.pt-tagline {
+  font: italic 400 3.3em / 1.35 var(--font-lora), Georgia, serif;
+  margin-top: .35em; text-wrap: balance;
 }
 /* the month, the time and the venue: Lora capitals */
 .pt-caps {
@@ -318,7 +337,7 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 }
 .pt-box .pt-month { margin-top: .35em; }
 .pt-box .pt-title { margin-top: .5em; }
-.pt-box .pt-gap { margin-top: 1.9em; }        /* before the time, and before the venue */
+.pt-box .pt-gap { margin-top: 1.5em; }        /* before the time, and before the venue */
 .pt-box .pt-time + .pt-time { margin-top: .15em; }
 /* the buttons, right after the venue in the same column (not placed by --at) */
 .pt-box .pt-actions {
@@ -543,6 +562,106 @@ html[data-scrolling] .picture-glow { animation-play-state: paused !important; }
   50% { translate: calc(var(--dx) * .5cqw + 3cqw) 48cqh; rotate: 210deg; }
   85% { opacity: .85; }
   100% { opacity: 0; translate: calc(var(--dx) * 1cqw) 100cqh; rotate: 420deg; }
+}
+
+/* ================= card life (components/CardLife.tsx) =================
+   Small movements laid exactly over the picture as drawn (the same cover/contain maths as the
+   painting layer above): image.life in wedding.ts, its pictures from scripts/card-life.cjs.
+   Positions are in % of the picture; inside, 1cqw is 1% of its width and 1cqh of its height.
+   Only transform and opacity move, so it all runs on the compositor. Off screen (data-idle) it
+   holds still; with reduced motion the lanterns and trees hang still and the rest is not shown. */
+.picture-life {
+  --wi: calc(var(--hi) * var(--pic-aspect));
+  position: absolute; pointer-events: none; overflow: clip;
+  width: var(--wi); height: var(--hi);
+  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
+  container-type: size;
+}
+.picture-life > * { position: absolute; display: block; }
+.card-picture[data-idle] .picture-life * { animation-play-state: paused; }
+
+/* lanterns: the wall they hid, painted in, and over it each one swinging on its chain */
+.lf-wall, .lf-swing { background: no-repeat 0 0 / 100% 100%; }
+.lf-swing {
+  transform-origin: var(--ox) var(--oy);
+  animation: lf-swing var(--dur) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes lf-swing { from { rotate: calc(var(--deg) * -1); } to { rotate: var(--deg); } }
+
+/* trees: their strip in bands across, each pushed sideways by its share (--a) of the sway, the
+   crown furthest and the foot not at all, so the tree bends; the strip runs a few pixels past
+   the picture's edge, so its edge is never bared */
+.lf-sway { container-type: size; }
+.lf-sway i {
+  position: absolute; left: 0; width: 100%; display: block;
+  top: calc(var(--k) * 100cqh / var(--n)); height: calc(100cqh / var(--n) + 1px); /* (overlapping: no seams) */
+  background: no-repeat 0 calc(var(--k) * -100cqh / var(--n)) / 100cqw 100cqh;
+  animation: lf-sway var(--dur) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes lf-sway {
+  from { translate: calc(var(--a) * var(--amp) * -1cqw) 0; }
+  to { translate: calc(var(--a) * var(--amp) * 1cqw) 0; }
+}
+
+/* stars: now and then each painted star flares and turns a little, then fades back */
+.lf-star {
+  aspect-ratio: 1; translate: -50% -50%; opacity: 0;
+  background:
+    radial-gradient(circle, #fff 0 6%, rgba(255, 248, 225, .75) 14%, rgba(255, 240, 200, .18) 32%, transparent 52%),
+    linear-gradient(90deg, transparent, rgba(255, 250, 235, .8) 50%, transparent) 50% 50% / 100% 5% no-repeat,
+    linear-gradient(transparent, rgba(255, 250, 235, .8) 50%, transparent) 50% 50% / 5% 100% no-repeat;
+  animation: lf-twinkle var(--dur) ease-in-out var(--dl) infinite;
+}
+@keyframes lf-twinkle {
+  0%, 55%, 100% { opacity: 0; scale: .3; rotate: 0deg; }
+  75% { opacity: 1; scale: 1; rotate: 45deg; }
+}
+
+/* smoke: a bank of it at each side, breathing, and wisps rolling out of it toward the middle,
+   growing and thinning as they go. Each is centred on the picture's edge; the right side is the
+   left mirrored (scale), so "in" is the same way round for both. The wisps are three drawings
+   one under another in the one picture (--v picks one). */
+.lf-smoke { left: 0; right: 0; }
+.lf-smoke i {
+  position: absolute; display: block; width: calc(var(--w) * 1cqw); aspect-ratio: 8 / 3;
+  background: var(--smoke) no-repeat 0 calc(var(--v) * 50%) / 100% 300%;
+  transform-origin: 50% 100%; opacity: 0;
+  animation: lf-smoke var(--dur) ease-in-out var(--dl) infinite;
+}
+.lf-smoke-l { left: calc(var(--w) * -.5cqw); }
+.lf-smoke-r { right: calc(var(--w) * -.5cqw); scale: -1 1; }
+.lf-smoke i.lf-smoke-bank { opacity: .8; animation: lf-smoke-bank 7s ease-in-out var(--dl) infinite alternate; }
+@keyframes lf-smoke {
+  0% { opacity: 0; transform: translateX(0) scale(.85); }
+  20% { opacity: .9; }
+  65% { opacity: .7; }
+  100% { opacity: 0; transform: translateX(calc(var(--run) * 1cqw)) scale(1.15); }
+}
+@keyframes lf-smoke-bank {
+  from { opacity: .75; transform: translateX(0) scale(1); }
+  to { opacity: 1; transform: translateX(5cqw) scale(1.06); }
+}
+
+/* petals drifting down the whole card from above, turning as they fall */
+.lf-petals { inset: 0; }
+.lf-petals i {
+  position: absolute; top: 0; display: block;
+  width: calc(2.2cqw * var(--sz)); aspect-ratio: 1 / .7; border-radius: 80% 0 80% 0;
+  background: radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--petal) 55%, white), var(--petal) 70%);
+  opacity: 0;
+  animation: lf-petal var(--dur) linear var(--dl) infinite;
+}
+@keyframes lf-petal {
+  0% { opacity: 0; translate: 0 -3cqh; rotate: 0deg; }
+  6% { opacity: .95; }
+  50% { translate: calc(var(--dx) * .5cqw + 3cqw) 48cqh; rotate: 240deg; }
+  90% { opacity: .9; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) 100cqh; rotate: 480deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture-life * { animation: none !important; }
+  .lf-star, .lf-smoke, .lf-petals { display: none !important; }
 }
 
 /* Screens narrower than the card's shape: fit to width so no text is cut; the blur fills the thin bands. */

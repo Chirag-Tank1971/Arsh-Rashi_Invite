@@ -79,7 +79,7 @@ export default function Invitation() {
 
         <Seam art={W.seams.moon} />
 
-        {/* the date, kept back until asked: at a tap two dervishes whirl apart and the days appear */}
+        {/* the date, kept back until asked: the guest scratches an olive hibiscus away to find it */}
         <section className="scene reveal-date" data-sky="gold">
           <DateReveal title={W.saveTheDate.title} days={W.saveTheDate.days} />
         </section>

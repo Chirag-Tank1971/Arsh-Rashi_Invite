@@ -8,19 +8,19 @@ import ScrollRibbon from "./ScrollRibbon";
  * screen, and the invitation written on the scroll's paper as real text. Its section is a tall
  * track and the painting stays pinned while you scroll through it; the scrolling itself unrolls
  * the scroll (ScrollRibbon sets --roll from how far through the track you are).
- * It starts closed: the bottom roller lies against the top one, sealed with wax, with a title
- * and a hint on the wall below. As you scroll the seal lifts off and the bottom roller drops to
- * its place, unrolling the paper and its writing; scroll back up and it rolls closed again.
- * See "hero scroll" in globals.css.
+ * It starts closed in the middle of the screen: the two rollers together, sealed with wax, with
+ * a hint on the wall below. As you scroll the seal lifts off and the rollers part, the top one
+ * rising and the bottom one dropping to their places, unrolling the paper and its writing from
+ * the middle out; scroll back up and it rolls closed again. See "hero scroll" in globals.css.
  */
 export default function HeroScroll({ text: t }: { text: ScrollText }) {
   return (
     <div className="hs-stage">
       <div className="scroll">
-        {/* the painting, in layers (scripts/scroll-layers.cjs): the garden with the top roller … */}
+        {/* the painting, in layers (scripts/scroll-layers.cjs): the garden … */}
         <Image
           className="hs-paint"
-          src="/scroll/hs-plate.webp"
+          src="/scroll/hs-garden.webp"
           width={1080}
           height={2340}
           alt=""
@@ -28,7 +28,7 @@ export default function HeroScroll({ text: t }: { text: ScrollText }) {
           loading="eager"
           fetchPriority="high"
         />
-        {/* … the paper, uncovered down to the bottom roller as it drops … */}
+        {/* … the paper, uncovered between the rollers as they part … */}
         <div className="hs-paper" aria-hidden="true">
           <Image src="/scroll/hs-paper.webp" width={845} height={1581} alt="" sizes="(min-aspect-ratio: 2/3) 37vh, 79vw" loading="eager" />
         </div>
@@ -79,7 +79,10 @@ export default function HeroScroll({ text: t }: { text: ScrollText }) {
           </div>
         </div>
 
-        {/* … and the bottom roller, lying against the top one while the scroll is closed */}
+        {/* … and the two rollers, lying together across the middle while the scroll is closed */}
+        <div className="hs-roller hs-roller-top" aria-hidden="true">
+          <Image src="/scroll/hs-roller-top.webp" width={1000} height={131} alt="" sizes="(min-aspect-ratio: 2/3) 44vh, 93vw" loading="eager" />
+        </div>
         <div className="hs-roller" aria-hidden="true">
           <Image src="/scroll/hs-roller.webp" width={1000} height={121} alt="" sizes="(min-aspect-ratio: 2/3) 44vh, 93vw" loading="eager" />
         </div>
