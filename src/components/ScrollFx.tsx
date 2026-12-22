@@ -59,6 +59,15 @@ export default function ScrollFx() {
     root.setAttribute("data-fx-ready", "");
 
     let frame = 0;
+    // html[data-scrolling] while the page moves: the cards' costly filtered details (flowing
+    // water, swaying flowers) pause, so scrolling and card turns stay smooth; they resume a
+    // moment after the page comes to rest
+    let still = 0;
+    const moving = () => {
+      if (!root.hasAttribute("data-scrolling")) root.setAttribute("data-scrolling", "");
+      clearTimeout(still);
+      still = window.setTimeout(() => root.removeAttribute("data-scrolling"), 200);
+    };
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
@@ -82,6 +91,7 @@ export default function ScrollFx() {
       }
     };
     const onScroll = () => {
+      moving();
       if (!frame) frame = requestAnimationFrame(update);
     };
 
@@ -90,6 +100,8 @@ export default function ScrollFx() {
     window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(still);
+      root.removeAttribute("data-scrolling");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       root.removeAttribute("data-fx-ready");

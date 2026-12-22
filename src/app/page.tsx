@@ -4,7 +4,6 @@ import { wedding as W } from "@/config/wedding";
 import { Diyas, OmMark, Palace, Toran } from "@/components/Decor";
 import Backdrop from "@/components/Backdrop";
 import Gate from "@/components/Gate";
-import Countdown from "@/components/Countdown";
 import EventCard from "@/components/EventCard";
 import Rsvp from "@/components/Rsvp";
 import MusicButton from "@/components/MusicButton";
@@ -90,17 +89,6 @@ export default function Invitation() {
         </section>
         <Seam art={W.seams.blessing} />
 
-        <section className="scene countdown-scene" data-sky="night">
-          <p className="countdown-eyebrow">The celebrations begin in</p>
-          <h2 className="display countdown-title fx-shine">
-            <Words text={W.countdownTitle} />
-          </h2>
-          <span className="countdown-rule" aria-hidden="true" />
-          <Countdown to={W.countdownTo} />
-          <p className="countdown-note fx-soft">
-            <Words text={W.countdownNote} />
-          </p>
-        </section>
         <Seam art={W.seams.moon} />
 
         {W.events.map((ev, i) => (

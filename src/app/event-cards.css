@@ -204,10 +204,15 @@
   background: var(--pic-bg);
   display: flex !important; justify-content: center; align-items: stretch;
 }
-.card-picture::before {
-  content: ""; position: absolute; inset: -40px; z-index: -1;
-  background: var(--pic) center / cover no-repeat;
-  filter: blur(28px) saturate(1.1); opacity: .55;
+/* the blurred copy at the sides: only on screens wide enough to show it (on a phone the card
+   covers it, and blurring a whole card picture on every frame is what made scrolling stutter) */
+@media (min-width: 40rem) {
+  .card-picture::before {
+    content: ""; position: absolute; inset: -40px; z-index: -1;
+    background: var(--pic) center / cover no-repeat;
+    filter: blur(28px) saturate(1.1); opacity: .55;
+    will-change: transform; /* blurred once, kept as its own layer */
+  }
 }
 .picture-frame {
   position: relative; width: 100%; height: 100svh; margin-inline: auto;
@@ -364,6 +369,13 @@ html[data-fx-ready] .has-scene[data-paint] .scene-paint { animation: paint-bleed
           mask-composite: intersect;
 }
 [data-idle] .sc-copy { filter: none !important; }
+/* While the page is moving (data-scrolling, from ScrollFx) the costly parts hold still: the
+   filters are dropped and the loops pause, so the cards glide instead of stuttering. They pick
+   up again a fifth of a second after the page stops. */
+html[data-scrolling] .sc-copy { filter: none !important; }
+html[data-scrolling] .scene-paint *,
+html[data-scrolling] .picture-glow,
+html[data-scrolling] .picture-sheen { animation-play-state: paused !important; }
 
 /* ---- boats lifted out of the painting: they float along and rock on the swell ---- */
 .sc-boat {
