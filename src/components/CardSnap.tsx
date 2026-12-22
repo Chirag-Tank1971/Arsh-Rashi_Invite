@@ -43,14 +43,19 @@ export default function CardSnap() {
 
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+    // Touch screens hand the glide to the browser's own smooth scroll, which runs off the page's
+    // main thread, so a card that is just starting its video or its entrance can't make the turn
+    // stutter. A mouse wheel keeps the eased glide below (its pace matches SmoothScroll's).
+    const native = window.matchMedia("(pointer: coarse)").matches;
+
     const turnTo = (to: number) => {
       cancelAnimationFrame(raf);
       const from = window.scrollY;
       const max = root.scrollHeight - window.innerHeight;
       to = Math.min(to, max);
       busyUntil = performance.now() + (instant ? 0 : DURATION) + COOLDOWN;
-      if (instant) {
-        window.scrollTo({ top: to, behavior: "instant" });
+      if (instant || native) {
+        window.scrollTo({ top: to, behavior: instant ? "instant" : "smooth" });
         return;
       }
       const start = performance.now();

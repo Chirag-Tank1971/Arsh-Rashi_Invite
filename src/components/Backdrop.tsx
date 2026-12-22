@@ -3,54 +3,35 @@
 import { useEffect, useRef } from "react";
 import { on, prefersReducedMotion } from "@/lib/invite";
 
-/* ---------- Sky: colours follow the scene in the middle of the screen ---------- */
+/* ---------- Sky: its shade follows the scene in the middle of the screen ---------- */
 
-// A whitish theme: every sky is a soft ivory, warmer or cooler by a shade, so the page still
-// shifts gently as you scroll. (Pale skies switch the text to dark ink: see body.light.)
-const SKIES: Record<string, { c: [string, string, string]; star: number }> = {
-  dusk: { c: ["#fdfaf5", "#f8f2e8", "#f2e9db"], star: 0 },
-  night: { c: ["#fcfaf6", "#f6f2ea", "#efe9de"], star: 0 },
-  dawn: { c: ["#fdf9f4", "#f9f0e8", "#f4e7dc"], star: 0 },
-  day: { c: ["#fbfaf6", "#f5f3ec", "#efece2"], star: 0 },
-  gold: { c: ["#fdf9f0", "#f9f1df", "#f4e8cf"], star: 0 },
-  sunset: { c: ["#fdf8f4", "#f8eee7", "#f2e3d8"], star: 0 },
-};
-const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const lum = ([r, g, b]: number[]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-
+// A whitish theme: every sky is a soft ivory, warmer or cooler by a shade (the colours are in
+// globals.css, ".sky[data-sky=…]"), so the page still shifts gently as you scroll.
+//
+// Only the sky's data-sky changes, and only when another scene takes the middle of the screen;
+// the colours then glide over in CSS (registered --s1..--s3). Writing colour variables on the
+// page root every frame, as before, made the browser restyle the whole page on every frame of
+// scrolling.
 function Sky() {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const root = document.documentElement;
-    let anchors: { y: number; sky: (typeof SKIES)[string] }[] = [];
-    let light: boolean | null = null;
+    const sky = ref.current;
+    if (!sky) return;
+    let anchors: { top: number; bottom: number; sky: string }[] = [];
     let queued = false;
 
     const measure = () => {
       anchors = [...document.querySelectorAll<HTMLElement>(".scene")].map((s) => ({
-        y: s.offsetTop + s.offsetHeight / 2,
-        sky: SKIES[s.dataset.sky ?? "night"] ?? SKIES.night,
+        top: s.offsetTop,
+        bottom: s.offsetTop + s.offsetHeight,
+        sky: s.dataset.sky ?? "night",
       }));
     };
     const paint = () => {
       queued = false;
-      if (!anchors.length) return;
       const y = window.scrollY + window.innerHeight / 2;
-      let i = 0;
-      while (i < anchors.length - 2 && y > anchors[i + 1].y) i++;
-      const a = anchors[i];
-      const b = anchors[i + 1] ?? a;
-      let t = b === a ? 0 : Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y)));
-      t = t * t * (3 - 2 * t);
-      const cols = a.sky.c.map((c, k) => mix(hex(c), hex(b.sky.c[k]), t));
-      cols.forEach((c, k) => root.style.setProperty(`--s${k + 1}`, `rgb(${c})`));
-      root.style.setProperty("--star", (a.sky.star + (b.sky.star - a.sky.star) * t).toFixed(3));
-      const isLight = lum(cols[1]) > 0.55;
-      if (isLight !== light) {
-        light = isLight;
-        document.body.classList.toggle("light", isLight);
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", `rgb(${cols[0]})`);
-      }
+      const at = anchors.find((a) => y >= a.top && y < a.bottom) ?? anchors[anchors.length - 1];
+      if (at && sky.dataset.sky !== at.sky) sky.dataset.sky = at.sky;
     };
     const onScroll = () => {
       if (!queued) {
@@ -65,6 +46,7 @@ function Sky() {
     const ro = new ResizeObserver(onResize); // fonts and images change section heights
     ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
+    document.body.classList.add("light"); // every sky is pale: dark ink throughout
     onResize();
     return () => {
       ro.disconnect();
@@ -72,38 +54,7 @@ function Sky() {
     };
   }, []);
 
-  return <div className="sky" aria-hidden="true" />;
-}
-
-/* ---------- Stars ---------- */
-
-function Stars() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    const ctx = c?.getContext("2d");
-    if (!c || !ctx) return;
-    const draw = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      c.width = w * dpr;
-      c.height = h * dpr;
-      ctx.scale(dpr, dpr);
-      const n = Math.round((w * h) / 3500);
-      for (let i = 0; i < n; i++) {
-        ctx.globalAlpha = 0.3 + Math.random() * 0.7;
-        ctx.fillStyle = Math.random() < 0.15 ? "#ffe2a8" : "#fff";
-        ctx.beginPath();
-        ctx.arc(Math.random() * w, Math.random() * h * 0.85, 0.3 + Math.random(), 0, 7);
-        ctx.fill();
-      }
-    };
-    draw();
-    window.addEventListener("resize", draw);
-    return () => window.removeEventListener("resize", draw);
-  }, []);
-  return <canvas ref={ref} className="stars" aria-hidden="true" />;
+  return <div ref={ref} className="sky" aria-hidden="true" />;
 }
 
 /* ---------- Marigold petals ---------- */
@@ -255,7 +206,6 @@ export default function Backdrop() {
   return (
     <>
       <Sky />
-      <Stars />
       {/* falling petals switched off: <Petals /> */}
     </>
   );

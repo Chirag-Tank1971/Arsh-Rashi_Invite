@@ -315,23 +315,29 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-fx-ready] .card-picture:not([data-read]) .pt-line { opacity: 0; }
+  /* a rise and fade only (no blur): over the playing video a blurred line has to be redrawn on
+     every frame, which made the card stutter as it arrived */
   html[data-fx-ready] .card-picture[data-read] .pt-line {
-    animation: fx-rise 1s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
+    animation: pt-rise 1s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
   }
   html[data-fx-ready] .card-picture[data-read] .pt-rule {
     animation: pt-rule .9s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
   }
 }
+@keyframes pt-rise { from { opacity: 0; translate: 0 .9em; } to { opacity: 1; translate: none; } }
 @keyframes pt-rule { from { opacity: 0; scale: 0 1; } to { opacity: 1; scale: 1 1; } }
 
 /* ---- a band of warm light sweeps across the card: once when written, again on hover ---- */
+/* The band slides across (a transform, so nothing is repainted) and is hidden between passes:
+   a blended layer left lying over the playing video would cost the GPU on every frame. */
 .picture-sheen {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .95) 50%, transparent 62%) 100% 0 / 300% 100% no-repeat;
+  position: absolute; inset: 0; pointer-events: none; visibility: hidden; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .95) 50%, transparent 62%);
+  translate: 100% 0;
 }
-html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-pass 2s ease-in-out 3.2s both; }
-@keyframes sheen-pass { from { opacity: 1; background-position: 100% 0; } to { opacity: 1; background-position: 0 0; } }
-@keyframes sheen-hover { from { opacity: 1; background-position: 100% 0; } to { opacity: 1; background-position: 0 0; } }
+html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-pass 2s ease-in-out 3.2s backwards; }
+@keyframes sheen-pass { from { visibility: visible; translate: 100% 0; } to { visibility: visible; translate: -100% 0; } }
+@keyframes sheen-hover { from { visibility: visible; translate: 100% 0; } to { visibility: visible; translate: -100% 0; } }
 
 /* ---- hover (mouse only): the card tilts toward the pointer, lifts, and catches the light ---- */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -344,10 +350,11 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
   .picture-art::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
     background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), rgba(255, 248, 228, .7), transparent 42%);
-    transition: opacity .6s ease;
+    /* hidden once faded out, so no blended layer lies over the playing video */
+    visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s;
   }
-  .picture-frame:hover .picture-art::after { opacity: 1; }
-  html[data-fx-ready] .card-picture .picture-frame:hover .picture-sheen { animation: sheen-hover 1.5s ease-in-out both; }
+  .picture-frame:hover .picture-art::after { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+  html[data-fx-ready] .card-picture .picture-frame:hover .picture-sheen { animation: sheen-hover 1.5s ease-in-out; }
   .picture-frame:hover .picture-glow { filter: brightness(1.35); }
 }
 
@@ -426,11 +433,11 @@ html[data-fx-ready] .has-scene[data-paint] .scene-paint { animation: paint-bleed
 [data-idle] .sc-copy { filter: none !important; }
 /* While the page is moving (data-scrolling, from ScrollFx) the costly parts hold still: the
    filters are dropped and the loops pause, so the cards glide instead of stuttering. They pick
-   up again a fifth of a second after the page stops. */
+   up again a fifth of a second after the page stops. (Only set when a card has such parts: the
+   flag sits on the page root, and switching it restyles the page twice per swipe.) */
 html[data-scrolling] .sc-copy { filter: none !important; }
 html[data-scrolling] .scene-paint *,
-html[data-scrolling] .picture-glow,
-html[data-scrolling] .picture-sheen { animation-play-state: paused !important; }
+html[data-scrolling] .picture-glow { animation-play-state: paused !important; }
 
 /* ---- boats lifted out of the painting: they float along and rock on the swell ---- */
 .sc-boat {

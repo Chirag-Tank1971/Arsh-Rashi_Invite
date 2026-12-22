@@ -62,8 +62,12 @@ export default function ScrollFx() {
     // html[data-scrolling] while the page moves: the cards' costly filtered details (flowing
     // water, swaying flowers) pause, so scrolling and card turns stay smooth; they resume a
     // moment after the page comes to rest
+    // Only when some card has such details: switching an attribute on the page root restyles
+    // the whole page, twice per swipe, which is a hitch as each swipe starts.
+    const costly = document.querySelector(".has-scene, .picture-glow") !== null;
     let still = 0;
     const moving = () => {
+      if (!costly) return;
       if (!root.hasAttribute("data-scrolling")) root.setAttribute("data-scrolling", "");
       clearTimeout(still);
       still = window.setTimeout(() => root.removeAttribute("data-scrolling"), 200);
@@ -79,10 +83,14 @@ export default function ScrollFx() {
         if (p > 0.33) el.setAttribute("data-active", "");
       }
       for (const el of pages) {
+        const drifts = el.classList.contains("has-scene");
+        // nothing left to start here: its entrance has played and nothing on it follows the scroll
+        if (!drifts && el.hasAttribute("data-paint") && el.hasAttribute("data-read") && el.hasAttribute("data-inview")) continue;
         const r = el.getBoundingClientRect();
         if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue; // far away: leave it be
-        // progress across the screen, for the painting's drift (0 entering, 1 leaving)
-        el.style.setProperty("--p", Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
+        // progress across the screen, for the painting's drift (0 entering, 1 leaving). Only on a
+        // card with a drifting painting: --p is inherited, so writing it restyles the whole card.
+        if (drifts) el.style.setProperty("--p", Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
         if (r.top < vh * 0.7 && r.bottom > vh * 0.3) el.setAttribute("data-inview", "");
         // the card's text (the top half of the page) is on screen: write it in
         if (r.top < vh * 0.3 && r.bottom > vh * 0.6) el.setAttribute("data-read", "");
