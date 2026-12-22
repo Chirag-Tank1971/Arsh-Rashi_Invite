@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Tangerine, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Cormorant_Garamond, Lora, Pinyon_Script, Tangerine, Tiro_Devanagari_Hindi } from "next/font/google";
 import { wedding } from "@/config/wedding";
 import "./globals.css";
 import "./event-cards.css";
@@ -11,7 +11,11 @@ const serif = Cormorant_Garamond({
   style: ["normal", "italic"],
   subsets: ["latin"],
 });
-const deva = Tiro_Devanagari_Hindi({ variable: "--font-deva", weight: "400", subsets: ["devanagari", "latin"] });
+// Function cards: event names in a calligraphy script (stand-in for Candlescript, a paid font
+// that is not on Google Fonts), date, time and venue in Lora.
+const heading = Pinyon_Script({ variable: "--font-heading", weight: "400", subsets: ["latin"] });
+const lora = Lora({ variable: "--font-lora", weight: ["400", "500", "600"], subsets: ["latin"] });
+const deva =Tiro_Devanagari_Hindi({ variable: "--font-deva", weight: "400", subsets: ["devanagari", "latin"] });
 
 const couple = `${wedding.first} & ${wedding.second}`;
 
@@ -29,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2a1e4f",
+  themeColor: "#fdfaf5",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -37,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${script.variable} ${serif.variable} ${deva.variable}`}>
+    <html lang="en" className={`${script.variable} ${serif.variable} ${deva.variable} ${heading.variable} ${lora.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -81,6 +81,40 @@ export function icsFile(ev: WeddingEvent, couple: string, now: Date) {
   ].join("\r\n");
 }
 
+/* --- the save-the-date: the whole celebration as one all-day entry across its days --- */
+const ymd = (date: string) => date.replace(/-/g, "");
+const dayAfter = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+export const saveDateTitle = (couple: string) => `${couple}'s wedding celebrations`;
+
+export function saveDateGoogleUrl(days: string[], couple: string, place: string) {
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: saveDateTitle(couple),
+    dates: `${ymd(days[0])}/${ymd(dayAfter(days[days.length - 1]))}`,
+    ctz: "Asia/Kolkata",
+    location: place,
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+export function saveDateIcs(days: string[], couple: string, place: string, now: Date) {
+  const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Wedding Invite//EN",
+    "BEGIN:VEVENT",
+    `UID:${ymd(days[0])}-save-the-date@invite`,
+    `DTSTAMP:${now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+    `DTSTART;VALUE=DATE:${ymd(days[0])}`,
+    `DTEND;VALUE=DATE:${ymd(dayAfter(days[days.length - 1]))}`,
+    `SUMMARY:${esc(saveDateTitle(couple))}`,
+    `LOCATION:${esc(place)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
 /* --- tiny event bus between the client pieces (doors → music, petals) --- */
 // shower: the date is revealed; its detail is the heart's centre (px from the top of the screen)
 type InviteEvent = "open" | "petals" | "shower" | "date";

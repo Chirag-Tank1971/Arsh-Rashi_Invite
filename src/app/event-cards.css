@@ -199,24 +199,28 @@
 /* ---------------- A finished card picture used as the page ---------------- */
 /* Phones: the picture covers the whole screen (top and bottom trim slightly on shorter phones).
    Wide screens: the picture is full height in the centre, a blurred copy fills the sides. */
+/* Each card fills the whole screen, edge to edge (object-fit: cover; the pictures are phone
+   shaped, so a phone crops next to nothing). On wide screens the card keeps the full height and
+   its own width, centred on the ivory page with a soft shadow at its sides. The overlays (text,
+   buttons) follow the picture as drawn, whatever the crop (--hi, below). */
 .card-picture {
   --btn-bg: #8b1a2b; --btn-ink: #fdf1dc;
-  background: var(--pic-bg);
+  background: transparent;
   display: flex !important; justify-content: center; align-items: stretch;
-}
-/* the blurred copy at the sides: only on screens wide enough to show it (on a phone the card
-   covers it, and blurring a whole card picture on every frame is what made scrolling stutter) */
-@media (min-width: 40rem) {
-  .card-picture::before {
-    content: ""; position: absolute; inset: -40px; z-index: -1;
-    background: var(--pic) center / cover no-repeat;
-    filter: blur(28px) saturate(1.1); opacity: .55;
-    will-change: transform; /* blurred once, kept as its own layer */
-  }
+  padding: 0;
 }
 .picture-frame {
-  position: relative; width: 100%; height: 100svh; margin-inline: auto;
+  position: relative; margin-inline: auto;
+  width: 100%; height: 100svh;
   container: picture / size;
+  background: var(--pic-bg);
+}
+.picture-art { overflow: hidden; }
+@media (min-width: 40rem) {
+  .picture-frame {
+    width: min(100%, calc(100svh * var(--pic-aspect)));
+    box-shadow: 0 0 50px rgba(92, 46, 26, .22);
+  }
 }
 .picture-card {
   display: block; width: 100%; height: 100%;
@@ -269,6 +273,57 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 }
 @keyframes line-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 
+/* ---- wording written over a picture without words (image.copy in wedding.ts) ----
+   .picture-text is laid exactly over the picture as drawn (same cover/contain maths as the
+   buttons), so the box is in % of the picture and the type is sized to the picture's width
+   (cqw) and keeps its place on every screen. Lines rise in one by one once the card is read. */
+.picture-text {
+  --wi: calc(var(--hi) * var(--pic-aspect));
+  position: absolute; pointer-events: none;
+  width: var(--wi); height: var(--hi);
+  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
+  container-type: inline-size;
+}
+.pt-box {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; text-wrap: balance;
+  font-family: var(--serif); font-size: calc(var(--pt-scale) * 1cqw); line-height: 1.32;
+}
+.pt-box p, .pt-box h2 { margin: 0; }
+.pt-kicker { font-size: 2.5em; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+/* event name: calligraphy script (Candlescript if installed, else the Pinyon Script stand-in) */
+.pt-title {
+  font-family: "Candlescript", var(--font-heading), var(--font-script), cursive;
+  font-size: 9.6em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
+  color: var(--pt-accent); margin-top: .12em !important; padding-inline: .15em;
+}
+.pt-rule {
+  display: block; width: 18%; height: max(1px, .25em); margin: 1.1em 0 1em;
+  background: linear-gradient(90deg, transparent, var(--pt-accent), transparent);
+}
+.pt-tagline { font-size: 3.5em; font-style: italic; font-weight: 500; line-height: 1.3; margin-bottom: .55em !important; }
+/* date, time and venue: Lora */
+.pt-detail { font-family: var(--font-lora), Georgia, serif; font-size: 3.15em; font-weight: 500; line-height: 1.45; }
+.pt-detail.pt-first { font-size: 3.55em; font-weight: 600; color: var(--pt-accent); margin-bottom: .15em !important; }
+.pt-note { font-size: 3.3em; font-style: italic; margin-top: .45em !important; color: var(--pt-accent); }
+/* dark ink on a pale picture: a halo of the paper keeps it clear of the painting behind */
+.pt-dark { color: #3a2716; text-shadow: 0 0 .5em rgba(255, 250, 238, .95), 0 0 1.4em rgba(255, 248, 232, .8); }
+/* light ink on a dark picture */
+.pt-light { color: #f7ecd6; text-shadow: 0 1px .35em rgba(0, 0, 0, .75), 0 0 1.2em rgba(0, 0, 0, .5); }
+.pt-light .pt-title { text-shadow: 0 0 .6em rgba(240, 190, 100, .35), 0 2px .3em rgba(0, 0, 0, .7); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fx-ready] .card-picture:not([data-read]) .pt-line { opacity: 0; }
+  html[data-fx-ready] .card-picture[data-read] .pt-line {
+    animation: fx-rise 1s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
+  }
+  html[data-fx-ready] .card-picture[data-read] .pt-rule {
+    animation: pt-rule .9s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
+  }
+}
+@keyframes pt-rule { from { opacity: 0; scale: 0 1; } to { opacity: 1; scale: 1 1; } }
+
 /* ---- a band of warm light sweeps across the card: once when written, again on hover ---- */
 .picture-sheen {
   position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
@@ -283,7 +338,7 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
   .picture-frame { perspective: 1600px; }
   .picture-art { transition: transform .8s cubic-bezier(.2, .7, .3, 1); }
   .picture-frame:hover .picture-art {
-    transform: rotateX(calc((.5 - var(--my, .5)) * 3deg)) rotateY(calc((var(--mx, .5) - .5) * 4deg)) scale(1.025);
+    transform: rotateX(calc((.5 - var(--my, .5)) * 3deg)) rotateY(calc((var(--mx, .5) - .5) * 4deg)) scale(1.012);
   }
   /* a soft glare that follows the pointer */
   .picture-art::after {
@@ -473,9 +528,6 @@ html[data-scrolling] .picture-sheen { animation-play-state: paused !important; }
   .picture-card { object-fit: contain; }
   .picture-actions, .picture-art { --hi: min(100cqh, 100cqw / var(--pic-aspect)); }
 }
-@media (min-width: 40rem) {
-  .picture-frame { width: min(100%, calc(100svh * var(--pic-aspect))); box-shadow: 0 0 60px rgba(60, 20, 30, .35); }
-}
 
 /* ---------------- Seams: no hard cuts between pages ----------------
    Every event page fades in from the sky at its top and back out at its bottom.
@@ -489,15 +541,8 @@ html[data-scrolling] .picture-sheen { animation-play-state: paused !important; }
 /* Finished card pictures run straight into one another, no sky between: each card overlaps the
    one before by --blend and fades its top in over it, so one painting dissolves into the next
    paper. Only the first card fades in from the sky, and only the last fades back out to it. */
-.scene.card-picture {
-  --blend: 7svh;
-  --fade-top: var(--blend);
-  --fade-bottom: 0px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent calc(100% + 1px));
-          mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent calc(100% + 1px));
-}
-.scene.card-picture + .scene.card-picture { margin-top: calc(-1 * var(--blend)); }
-.scene.card-picture:not(:has(+ .scene.card-picture)) { --fade-bottom: 5svh; }
+/* Ivory theme: the framed cards lie on the page itself, so no fades or overlaps between them. */
+.scene.card-picture { -webkit-mask-image: none; mask-image: none; overflow: visible; }
 
 /* ================= Entrances: each page comes alive as it scrolls into view =================
    ScrollFx adds data-inview to a page once it is well on screen. Without it (reduced motion,

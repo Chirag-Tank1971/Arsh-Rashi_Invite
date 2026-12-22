@@ -3,7 +3,6 @@ import { Fragment } from "react";
 import { wedding as W } from "@/config/wedding";
 import { Diyas, OmMark, Palace, Toran } from "@/components/Decor";
 import Backdrop from "@/components/Backdrop";
-import Gate from "@/components/Gate";
 import EventCard from "@/components/EventCard";
 import Rsvp from "@/components/Rsvp";
 import MusicButton from "@/components/MusicButton";
@@ -11,6 +10,10 @@ import Reveal from "@/components/Reveal";
 import Seam from "@/components/Seam";
 import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
+import Jungle from "@/components/Jungle";
+import RaabtaScene from "@/components/RaabtaScene";
+import SaveTheDate from "@/components/SaveTheDate";
+import TurkishDecor, { TurkishArch } from "@/components/TurkishDecor";
 import SmoothScroll from "@/components/SmoothScroll";
 import CardSnap from "@/components/CardSnap";
 import Sfx from "@/components/Sfx";
@@ -24,20 +27,41 @@ export default function Invitation() {
   return (
     <>
       <Backdrop />
-      <Gate monogram={W.monogram} logo={W.sealLogo ?? W.logo} />
 
       <main>
         {W.heroCard ? (
-          <section className="scene hero hero-scroll" data-sky="dusk">
-            <h1 className="names sr-only" tabIndex={-1}>
-              {W.first} {W.joiner} {W.second}
-            </h1>
-            <HeroScroll text={W.heroCard.text} monogram={W.monogram} charm={W.emblem} />
-            <p className="scroll-cue" aria-hidden="true">
-              Scroll to begin
-              <span />
-            </p>
-          </section>
+          <>
+            {/* the opening: the names behind a wall of jungle that parts at a tap */}
+            <section className="scene opening" data-sky="dawn">
+              <TurkishDecor />
+              <div className="op-intro">
+                <TurkishArch />
+                <span className="op-mono" role="img" aria-label={W.monogram} />
+                <h1 className="names" tabIndex={-1}>
+                  <span className="name name-1">{W.first}</span>
+                  <span className="joiner">{W.joiner}</span>
+                  <span className="name name-2">{W.second}</span>
+                </h1>
+                <p className="scroll-cue" aria-hidden="true">
+                  Scroll down
+                  <span />
+                </p>
+              </div>
+              <Jungle />
+            </section>
+            {/* beneath it, the scroll: it unties and unrolls as it comes into view */}
+            <section className="scene hero hero-scroll" data-sky="dusk">
+              <HeroScroll text={W.heroCard.text} monogram={W.monogram} />
+            </section>
+            {/* #Raabta: the palace at the end of the path, the story written on its stones */}
+            <section className="scene raabta" data-sky="dawn" aria-label={`${W.closing.hashtag}: ${W.storyLine}`}>
+              <RaabtaScene tag={W.closing.hashtag} line={W.storyLine} />
+            </section>
+            {/* save the date: the month's calendar with the celebration's days ringed in gold */}
+            <section className="scene save-date" data-sky="dawn">
+              <SaveTheDate {...W.saveTheDate} couple={couple} />
+            </section>
+          </>
         ) : (
         <section className="scene hero" data-sky="dusk">
           <Toran />
@@ -82,11 +106,6 @@ export default function Invitation() {
         )}
         <Seam art={W.seams.invitation} />
 
-        <section className="scene blessing" data-sky="night">
-          <p className="shloka-en fx-soft">
-            <Words text={W.blessing.english} />
-          </p>
-        </section>
         <Seam art={W.seams.blessing} />
 
         <Seam art={W.seams.moon} />

@@ -5,13 +5,15 @@ import { on, prefersReducedMotion } from "@/lib/invite";
 
 /* ---------- Sky: colours follow the scene in the middle of the screen ---------- */
 
+// A whitish theme: every sky is a soft ivory, warmer or cooler by a shade, so the page still
+// shifts gently as you scroll. (Pale skies switch the text to dark ink: see body.light.)
 const SKIES: Record<string, { c: [string, string, string]; star: number }> = {
-  dusk: { c: ["#2a1e4f", "#9c4062", "#f2a05a"], star: 0.35 },
-  night: { c: ["#060a22", "#111842", "#2a2f66"], star: 1 },
-  dawn: { c: ["#4f6aa8", "#f0b9a8", "#ffe0b3"], star: 0.08 },
-  day: { c: ["#78aee0", "#cfe4f4", "#fff1d6"], star: 0 },
-  gold: { c: ["#f0bf6a", "#fbe3b0", "#fff5e1"], star: 0 },
-  sunset: { c: ["#2b0b2a", "#8e2f45", "#f08a4b"], star: 0.3 },
+  dusk: { c: ["#fdfaf5", "#f8f2e8", "#f2e9db"], star: 0 },
+  night: { c: ["#fcfaf6", "#f6f2ea", "#efe9de"], star: 0 },
+  dawn: { c: ["#fdf9f4", "#f9f0e8", "#f4e7dc"], star: 0 },
+  day: { c: ["#fbfaf6", "#f5f3ec", "#efece2"], star: 0 },
+  gold: { c: ["#fdf9f0", "#f9f1df", "#f4e8cf"], star: 0 },
+  sunset: { c: ["#fdf8f4", "#f8eee7", "#f2e3d8"], star: 0 },
 };
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

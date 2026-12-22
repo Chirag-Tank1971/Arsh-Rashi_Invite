@@ -1,58 +1,38 @@
 import Image from "next/image";
 import type { ScrollText } from "@/config/wedding";
 import ScrollPen from "./ScrollPen";
+import ScrollRibbon from "./ScrollRibbon";
 
 /**
- * The painted hibiscus scroll hanging by a cord from a nail, with the invitation written
- * on it as real text. It waits rolled up and unrolls once the doors open (html[data-opened]);
- * then a quill writes the lines in, one after another (ScrollPen; without script, plain CSS
- * fades them in). See "hero scroll" in globals.css.
- *
- * The painting (assets-source/scroll-hibiscus.jpg, keyed and cropped to 880 × 1500) is the
- * sheet. The garland is painted over both rollers, so for the unrolling there are clean copies
- * of the rollers with it painted out: rolled up, only those two show, one under the other; the
- * bottom one rides down and the sheet opens behind it. Once open they fade, leaving the
- * painting as it was, garland over the rollers.
+ * The scroll, beneath the opening (Jungle.tsx): the invitation written on it as real text. It
+ * waits closed: the two rollers of a closed scroll lie together in the middle, tied with a ribbon
+ * under a wax seal (ScrollRibbon). Once the invitation is open and the scroll is in view the
+ * ribbon slips off (.scroll[data-unrolled]): the rollers part, the sheet opens between them, and
+ * a quill writes the lines in (ScrollPen). See "hero scroll" in globals.css.
  */
 export default function HeroScroll({
   text: t,
   monogram,
-  charm,
 }: {
   text: ScrollText;
   /** Read out for the monogram drawn at the top */
   monogram: string;
-  /** A small picture hung from the bottom roller (decorative) */
-  charm?: { src: string; width: number; height: number };
 }) {
-  // --d: the line's place in the order it appears
+  // --d: the line's place in the order it appears (used without the quill)
   const d = (n: number) => ({ "--d": n }) as React.CSSProperties;
+  const sizes = "(max-width: 36rem) 100vw, 56svh";
   return (
     <div className="scroll">
-      {/* the cord it hangs by: tied to both ends of the top roller, looped over a nail */}
-      <div className="scroll-hanger" aria-hidden="true">
-        <svg viewBox="0 0 100 40" preserveAspectRatio="none">
-          <path className="cord" d="M1 39 L50 3 L99 39" vectorEffect="non-scaling-stroke" />
-          <path className="cord-twist" d="M1 39 L50 3 L99 39" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <span className="scroll-ring" />
-        <span className="scroll-nail" />
+      {/* the paper sheet (lifted out of the garden painting), opening between the parting rollers */}
+      <div className="hs-sheet" aria-hidden="true">
+        <Image src="/scroll/hs-sheet.webp" width={712} height={1022} alt="" sizes={sizes} />
       </div>
-
-      <div className="scroll-sheet" aria-hidden="true">
-        <Image src="/scroll/hib-full.webp" width={880} height={1500} alt="" sizes="(max-width: 36rem) 90vw, 28rem" preload />
+      {/* the closed scroll's rollers */}
+      <div className="hs-roll hs-roll-top" aria-hidden="true">
+        <Image src="/scroll/hs-roll-top.webp" width={820} height={100} alt="" sizes={sizes} />
       </div>
-      <div className="scroll-roll-top" aria-hidden="true">
-        <Image src="/scroll/hib-roll-top.webp" width={880} height={172} alt="" sizes="(max-width: 36rem) 90vw, 28rem" preload />
-      </div>
-      <div className="scroll-foot" aria-hidden="true">
-        <Image className="scroll-roll" src="/scroll/hib-roll-bottom.webp" width={880} height={162} alt="" sizes="(max-width: 36rem) 90vw, 28rem" preload />
-        {/* the #RAabta emblem hangs from the middle of the roller like a charm */}
-        {charm && (
-          <span className="scroll-charm">
-            <Image src={charm.src} width={charm.width} height={charm.height} alt="" sizes="6rem" loading="eager" />
-          </span>
-        )}
+      <div className="hs-roll hs-roll-bottom" aria-hidden="true">
+        <Image src="/scroll/hs-roll-bottom.webp" width={820} height={105} alt="" sizes={sizes} />
       </div>
 
       <div className="scroll-text">
@@ -75,9 +55,12 @@ export default function HeroScroll({
         <p className="st st-ink st-name script" style={d(11.6)}>{t.groom}</p>
         <p className="st st-fade" style={d(13.8)}>{t.groomParents}</p>
         <p className="st st-fade st-gap st-tag" style={d(14.8)}>{t.hashtag}</p>
-        {/* once unrolled, a quill writes these lines in, one after another */}
+        {/* once open, a quill writes these lines in, one after another */}
         <ScrollPen />
       </div>
+
+      {/* the ribbon and wax seal over the closed scroll: tapping them opens the invitation */}
+      <ScrollRibbon />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * A gold quill that writes the invitation onto the hero scroll once it has unrolled.
  *
- * It lives inside .scroll-text. When the doors open (html[data-opened]) it waits for the unroll,
+ * It lives inside .scroll-text. When the ribbon comes off (.scroll[data-unrolled]) it waits for the unroll,
  * then measures every line (.st) as laid out, row by row where a line wraps, and plays:
  *  - for each line, a clip-path that opens behind the pen's nib, left to right, row after row;
  *  - for the pen, one path across the whole text: in from the side, along each row with a small
@@ -17,8 +17,8 @@ import { useEffect, useRef } from "react";
  * data-pen). See "pen" in globals.css.
  */
 
-/** When the unroll is done, from the doors opening: unroll delay 1.1s + 3.6s, see .scroll */
-const START_AFTER = 4400;
+/** When the scroll is open, from the untying: ribbon .9s + opening 2.5s, see .scroll */
+const START_AFTER = 3500;
 /** The pen's hop from one row to the next, ms */
 const HOP = 80;
 
@@ -60,7 +60,6 @@ export default function ScrollPen() {
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
     text.dataset.pen = ""; // from here the lines wait for the pen
-    const root = document.documentElement;
     const anims: Animation[] = [];
     let timer = 0;
     let started = false;
@@ -176,15 +175,15 @@ export default function ScrollPen() {
       timer = window.setTimeout(write, START_AFTER);
     };
     let mo: MutationObserver | undefined;
-    if (root.hasAttribute("data-opened")) go();
+    if (scroll.hasAttribute("data-unrolled")) go();
     else {
       mo = new MutationObserver(() => {
-        if (root.hasAttribute("data-opened")) {
+        if (scroll.hasAttribute("data-unrolled")) {
           mo?.disconnect();
           go();
         }
       });
-      mo.observe(root, { attributes: true, attributeFilter: ["data-opened"] });
+      mo.observe(scroll, { attributes: true, attributeFilter: ["data-unrolled"] });
     }
 
     const onSkip = () => started && finish();

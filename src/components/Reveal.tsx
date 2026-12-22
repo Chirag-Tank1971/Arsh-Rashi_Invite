@@ -6,7 +6,6 @@ import { prefersReducedMotion } from "@/lib/invite";
 /** What emerges on scroll. The hero is left out: its names have their own ink animation. */
 const TARGETS = [
   ".invitation > *",
-  ".blessing > *",
   ".countdown-scene > :not(.countdown)",
   ".countdown-card",
   ".picture-frame",

@@ -4,6 +4,7 @@ import { dayParts, formatTime, mapsUrl } from "@/lib/invite";
 import EventArt, { Divider, EventBackdrop } from "./EventArt";
 import CalendarButton from "./CalendarButton";
 import CardScene from "./CardScene";
+import CardVideo from "./CardVideo";
 
 const Icon = {
   calendar: (
@@ -40,6 +41,10 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
     // the paper colour laid over each line of the card's text (read here: in the .map callback
     // below, TypeScript no longer knows ev.image is set)
     const paper = ev.image.paper ?? ev.image.background ?? "#fbf4e9";
+    const copy = ev.image.copy;
+    // each line of the written wording, in order, for the line-by-line entrance
+    let n = 0;
+    const line = () => ({ "--i": n++ }) as React.CSSProperties;
     // A finished card picture fills the page; the same picture, blurred, fills the sides on wide screens.
     return (
       <section
@@ -55,20 +60,26 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
           } as React.CSSProperties
         }
       >
-        <h2 className="sr-only" id={headingId}>
-          {ev.name}
-        </h2>
+        {!copy && (
+          <h2 className="sr-only" id={headingId}>
+            {ev.name}
+          </h2>
+        )}
         <div className="picture-frame">
           {/* the picture and everything laid on it move together (hover zoom and tilt) */}
           <div className="picture-art">
-            <Image
-              className="picture-card"
-              src={ev.image.src}
-              width={ev.image.width}
-              height={ev.image.height}
-              alt={ev.image.alt}
-              sizes="(max-width: 40rem) 100vw, 50svh"
-            />
+            {ev.image.video ? (
+              <CardVideo src={ev.image.video} poster={ev.image.src} label={ev.image.alt} />
+            ) : (
+              <Image
+                className="picture-card"
+                src={ev.image.src}
+                width={ev.image.width}
+                height={ev.image.height}
+                alt={ev.image.alt}
+                sizes="(max-width: 40rem) 100vw, 50svh"
+              />
+            )}
             {ev.image.glows?.map(([x, y, size], i) => (
               <span
                 key={i}
@@ -93,6 +104,30 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                 }
               />
             ))}
+            {/* the wording, written over the picture's blank space (image.copy in wedding.ts) */}
+            {copy && (
+              <div className="picture-text">
+                <div
+                  className={`pt-box pt-${copy.tone}`}
+                  style={
+                    {
+                      top: `${copy.box[0]}%`, bottom: `${100 - copy.box[1]}%`,
+                      left: `${copy.box[2]}%`, right: `${100 - copy.box[3]}%`,
+                      "--pt-accent": copy.accent, "--pt-scale": copy.scale ?? 1,
+                    } as React.CSSProperties
+                  }
+                >
+                  {copy.kicker && <p className="pt-line pt-kicker" style={line()}>{copy.kicker}</p>}
+                  <h2 className="pt-line pt-title" id={headingId} style={line()}>{copy.title}</h2>
+                  <span className="pt-line pt-rule" aria-hidden="true" style={line()} />
+                  {copy.tagline && <p className="pt-line pt-tagline" style={line()}>{copy.tagline}</p>}
+                  {copy.details.map((d, i) => (
+                    <p key={d} className={`pt-line pt-detail${i === 0 ? " pt-first" : ""}`} style={line()}>{d}</p>
+                  ))}
+                  {copy.note && <p className="pt-line pt-note" style={line()}>{copy.note}</p>}
+                </div>
+              </div>
+            )}
             <span className="picture-sheen" aria-hidden="true" />
           </div>
           {/* in the card's own blank paper, between the details and the painting */}
