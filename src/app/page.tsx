@@ -11,6 +11,7 @@ import Seam from "@/components/Seam";
 import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
 import Jungle from "@/components/Jungle";
+import Flourish from "@/components/Flourish";
 import RaabtaScene from "@/components/RaabtaScene";
 import SaveTheDate from "@/components/SaveTheDate";
 import TurkishDecor, { TurkishArch } from "@/components/TurkishDecor";
@@ -152,6 +153,7 @@ export default function Invitation() {
           {W.logo && (
             <Image className="closing-logo" src={W.logo} alt={`${couple} monogram, ${W.closing.hashtag}`} width={600} height={600} sizes="16rem" />
           )}
+          <Flourish id="closing" className="closing-flourish" />
           <p className="display closing-with fx-shine">
             <Words text="With love" />
           </p>

@@ -17,6 +17,7 @@ const TARGETS = [
   ".gallery > *",
   ".rsvp > *",
   ".closing > .closing-logo",
+  ".closing > .closing-flourish",
   ".closing > p",
   ".seam-figure",
 ].join(",");

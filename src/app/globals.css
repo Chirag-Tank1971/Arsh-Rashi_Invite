@@ -11,8 +11,18 @@
   --indigo: #141a44;
   --marigold: #f28c28;
 
+  /* the one look: wine ink, and gold foil for the monogram, headings and ornaments */
+  --wine: #5b1527;
+  --gold-ink: #a8792a;
+  --foil: linear-gradient(115deg, #7d5a1c 0%, #c9a04a 20%, #f6e3a6 36%, #d4ac55 50%, #9a7228 66%, #e6c67e 82%, #8a6420 100%);
+  /* a deeper foil for lettering, so thin strokes still read on the pale paper */
+  --foil-text: linear-gradient(115deg, #6b4a14 0%, #a8792a 24%, #d3ad58 42%, #b3873a 56%, #7f5b1d 78%, #a37428 100%);
+  /* the shine that crosses the foil once (fx-glint moves it) */
+  --foil-shine: linear-gradient(105deg, transparent 40%, rgba(255, 251, 232, .95) 50%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+  /* the grain of handmade paper: faint warm-brown flecks (a 220px tile) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 .7 0 0 0 -.31'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  --script: var(--font-script), "Segoe Script", cursive;
+  --script: var(--font-heading), "Segoe Script", cursive;
   --serif: var(--font-serif), Georgia, serif;
   --deva: var(--font-deva), "Noto Serif Devanagari", serif;
 
@@ -48,7 +58,13 @@ img { max-width: 100%; display: block; }
 h1, h2, h3, p { margin: 0; font-weight: 400; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; border-radius: 4px; }
-.script { font-family: var(--script); font-weight: 700; line-height: 1; }
+.script { font-family: var(--script); font-weight: 400; line-height: 1; }
+/* gold-foil lettering: the foil shows through the letters (padding keeps the script's swashes) */
+.foil {
+  background: var(--foil-shine), var(--foil-text);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--gold-ink);
+}
 /* Secondary headings: the serif in italic, so the script is kept for names alone */
 .display { font-family: var(--serif); font-style: italic; font-weight: 500; line-height: 1.15; letter-spacing: .01em; text-wrap: balance; }
 
@@ -66,6 +82,16 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .sky[data-sky="day"] { --s1: #fbfaf6; --s2: #f5f3ec; --s3: #efece2; }
 .sky[data-sky="gold"] { --s1: #fdf9f0; --s2: #f9f1df; --s3: #f4e8cf; }
 .sky[data-sky="sunset"] { --s1: #fdf8f4; --s2: #f8eee7; --s3: #f2e3d8; }
+/* Laid over the sky, and painted once (a layer of their own, so the sky's shade changing never
+   repaints them): the paper's grain, a faint Iznik tile of gold eight-pointed stars, and a warm
+   shadow at the edges of the screen, as on a sheet of handmade paper. */
+.sky::before, .sky::after { content: ""; position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.sky::before { background: var(--grain) 0 0 / 220px 220px; }
+.sky::after {
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(150, 105, 50, .11)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg opacity='.15' fill='%23b8862f'%3E%3Cg fill='none' stroke='%23b8862f' stroke-width='.8'%3E%3Cpath d='M26 26H46V46H26ZM36 21.9L50.1 36L36 50.1L21.9 36Z'/%3E%3Cpath d='M36 0V21.9M36 50.1V72M0 36H21.9M50.1 36H72'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2.2'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='72' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='72' r='1.6'/%3E%3Ccircle cx='72' cy='72' r='1.6'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 72px 72px;
+}
 .petals { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 
 /* sections off screen hold their animations still (ScrollFx sets data-idle) */
@@ -146,12 +172,12 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 }
 .names {
   display: flex; flex-direction: column; align-items: center;
-  font-family: var(--script); font-weight: 700; line-height: .9;
+  font-family: var(--script); font-weight: 400; line-height: 1.05;
   text-shadow: 0 2px 30px rgba(60, 10, 40, .45);
   outline: none;
 }
-.name { font-size: clamp(5.2rem, 26vw, 9rem); color: var(--ink); }
-.joiner { font-size: clamp(2.2rem, 9vw, 3.2rem); color: var(--accent); margin: .2em 0 .1em; }
+.name { font-size: clamp(4.1rem, 20vw, 6.6rem); color: var(--ink); padding: 0 .25em; }
+.joiner { font-size: clamp(1.9rem, 8vw, 2.6rem); color: var(--accent); margin: -.05em 0 .05em; padding: 0 .3em; }
 .name, .joiner { clip-path: inset(0 100% 0 0); }
 html[data-opened] .name, html[data-opened] .joiner { animation: ink 1.5s cubic-bezier(.55, 0, .3, 1) .9s forwards; }
 html[data-opened] .joiner { animation-delay: 1.8s; }
@@ -191,14 +217,23 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
    Just the scroll, on the page: its paper sheet (lifted out of assets-source/scroll-v2's garden
    painting, rows 290–1312) and the silver rollers of the closed scroll. Positions are in that
    painting's pixels (900 × 1600; --u is one of them). It begins closed: the two rollers lie
-   together in the middle (rows 700–905), tied with the ribbon under the wax seal. Untied, --roll
-   runs 0 → 1: the top roller rises to row 272 and the bottom one drops to row 1327, widening a
-   touch, and the sheet opens between them. */
+   together in the middle (rows 700–905), tied with the ribbon under the wax seal. As you scroll,
+   --roll runs 0 → 1 (ScrollRibbon.tsx, from how far through the section you are): the top
+   roller rises to row 272 and the bottom one drops to row 1327, widening a touch, and the sheet
+   and its writing open between them. The section is a tall track; the scroll stays pinned in the
+   middle of the screen (.hs-stage) while it unrolls, then the page moves on. */
 @property --roll { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-.hero.hero-scroll { padding: 0; min-height: 100svh; justify-content: center; }
+.hero.hero-scroll {
+  padding: 0; height: 260svh; min-height: 0; display: block;
+  overflow: clip; /* not hidden: that would make it a scroller and the stage could not stay pinned */
+}
+.hero-scroll > .hs-stage {
+  position: sticky; top: 0; width: 100%; height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+}
 /* as large as the screen allows, the whole scroll in view */
-.hero-scroll > .scroll { width: min(100vw, 100svh * 900 / 1600); }
+.hs-stage > .scroll { width: min(100vw, 100svh * 900 / 1600); }
 .scroll {
   --roll: 0;
   position: relative; z-index: 1; margin: 0 auto;
@@ -206,10 +241,9 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
   container-type: inline-size;
 }
 .scroll > * { --u: calc(100cqw / 900); } /* one painting pixel */
-.scroll[data-unrolled] { animation: unroll 2.5s cubic-bezier(.5, .05, .25, 1) .9s forwards; }
-@keyframes unroll { to { --roll: 1; } }
 
-/* the sheet, clipped to between the parting rollers (in its own pixels: it starts at row 290) */
+/* the sheet, clipped to between the parting rollers (in its own pixels: it starts at row 290).
+   The picture is a layer of its own, so following the clip as you scroll repaints nothing. */
 .hs-sheet {
   position: absolute; pointer-events: none;
   left: calc(100 * var(--u)); top: calc(290 * var(--u)); width: calc(712 * var(--u));
@@ -217,7 +251,7 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
                    calc(max(0, 465 - 480 * var(--roll)) * var(--u)) 0);
   filter: drop-shadow(0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(90, 60, 30, .18));
 }
-.hs-sheet img { display: block; width: 100%; height: auto; }
+.hs-sheet img { display: block; width: 100%; height: auto; will-change: transform; }
 /* the rollers: lying together while closed, then parting to the sheet's ends */
 .hs-roll {
   position: absolute; z-index: 2; left: calc(40 * var(--u)); width: calc(820 * var(--u)); pointer-events: none;
@@ -227,7 +261,10 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .hs-roll-top { top: calc(700 * var(--u)); transform: translateY(calc(-483 * var(--roll) * var(--u))) scaleX(calc(1 + .047 * var(--roll))); }
 .hs-roll-bottom { top: calc(800 * var(--u)); transform: translateY(calc(480 * var(--roll) * var(--u))) scaleX(calc(1 + .047 * var(--roll))); }
 @media (prefers-reduced-motion: reduce) {
-  .scroll { --roll: 1; }
+  .scroll { --roll: 1 !important; }
+  .hero.hero-scroll { height: auto; min-height: 100svh; } /* shown open: no track to scroll through */
+  .hero-scroll > .hs-stage { position: relative; }
+  .hs-tie { display: none; }
 }
 
 /* ---- the ribbon and the wax seal over the closed scroll (components/ScrollRibbon.tsx) ----
@@ -254,6 +291,34 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .hs-tie.untied .hs-bow { translate: 0 calc(220 * var(--u)); rotate: -4deg; opacity: 0; }
 .hs-tie.untied .hs-seal { scale: 1.25; translate: 0 calc(-40 * var(--u)); opacity: 0; }
 
+/* ---- around the scroll: a gold arch and two lanterns behind it; a title over the closed scroll
+   and a hint under it (both fade as it opens: ScrollRibbon writes .hs-words' opacity) ---- */
+.hs-decor {
+  position: absolute; inset: 0; pointer-events: none;
+  --sh: min(100vw * 1600 / 900, 100svh); /* the scroll's height */
+  --aw: min(94vw, var(--sh) * .64);     /* the arch's width */
+}
+.hs-decor > .hs-arch {
+  position: absolute; left: 50%; translate: -50% 0; top: 2.5svh; width: var(--aw); height: 97.5svh; overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 97%);
+          mask-image: linear-gradient(to bottom, #000 70%, transparent 97%);
+}
+.hs-decor .tz-lamps { width: var(--aw); }
+.hs-words { position: absolute; inset: 0; will-change: opacity; }
+.hs-title {
+  position: absolute; left: 0; right: 0; bottom: calc(50% + var(--sh) * .07 + .6rem);
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+}
+.hs-title .script { font-size: clamp(2.6rem, 11.5vw, 3.6rem); line-height: 1.3; padding: 0 .3em; }
+.hs-flourish { width: min(13rem, 56vw); }
+.hs-hint {
+  position: absolute; left: 0; right: 0; top: calc(50% + var(--sh) * .085 + 1.1rem);
+  display: flex; flex-direction: column; align-items: center; gap: .55rem;
+  font: 600 .78rem / 1 var(--serif); letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; color: var(--gold-ink);
+}
+.hs-hint span { width: 1px; height: 2.4rem; background: linear-gradient(var(--gold-ink), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
+@media (prefers-reduced-motion: reduce) { .hs-words { display: none; } }
+
 /* ---------- opening: the jungle parts (components/Jungle.tsx) ----------
    The first screen: the monogram, the names and the dates, behind a wall of jungle drawn in
    three layers per side (public/jungle, from scripts/gen-jungle.mjs). Tapped, the near leaves
@@ -263,14 +328,18 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .opening > .jungle { width: auto !important; }
 .op-intro { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 3rem 0 6rem; }
 .op-mono {
-  display: block; width: clamp(6.5rem, 30vw, 9rem); aspect-ratio: 197 / 186; margin-bottom: 1.6rem;
-  background: linear-gradient(105deg, #3b4510 40%, #e9cf86 50%, #3b4510 60%) 100% 0 / 300% 100% no-repeat;
+  display: block; width: clamp(6.5rem, 30vw, 9rem); aspect-ratio: 197 / 186; margin-bottom: 1.4rem;
+  background: var(--foil-shine), var(--foil); /* gold foil, the shine crossing it once */
   -webkit-mask: url("/scroll/monogram.webp") center / contain no-repeat;
           mask: url("/scroll/monogram.webp") center / contain no-repeat;
 }
-.opening .names { text-shadow: none; }
-.opening .name { color: #3b4510; }
-.opening .joiner { color: #85601c; }
+.opening .names { text-shadow: 0 1px 0 rgba(255, 252, 244, .9), 0 6px 22px rgba(91, 21, 39, .14); }
+.opening .name { color: var(--wine); }
+.opening .joiner {
+  background: var(--foil-shine), var(--foil-text);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
 .op-intro > .scroll-cue { position: absolute; left: 0; right: 0; bottom: 1.2rem; margin: 0; color: var(--accent); }
 
 /* ---- opening: Turkish arch and lanterns (components/TurkishDecor.tsx) ----
@@ -381,14 +450,19 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
   border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .jg-tap:focus-visible { outline: 2px solid #b8862f; outline-offset: -8px; border-radius: 16px; }
+/* an engraved label on ivory, framed in gold foil, a star either side */
 .jg-hint {
-  padding: .55rem 1.5rem .6rem; border-radius: 999px;
-  font-family: var(--serif); font-style: italic; font-size: 1.2rem; font-weight: 600; color: var(--kumkum-deep);
-  background: rgba(253, 250, 245, .9); border: 1px solid rgba(184, 134, 47, .7);
-  box-shadow: 0 6px 22px rgba(30, 60, 30, .25);
+  display: inline-flex; align-items: center; gap: .75rem;
+  padding: .72rem 1.6rem; border-radius: 3px;
+  font: 600 .86rem / 1 var(--serif); letter-spacing: .34em; text-transform: uppercase; color: var(--wine);
+  border: 1px solid transparent;
+  background: linear-gradient(#fffbf3, #fbf2e2) padding-box, var(--foil) border-box;
+  box-shadow: 0 0 0 4px rgba(255, 251, 243, .85), 0 0 0 5px rgba(184, 134, 47, .45), 0 10px 28px rgba(40, 50, 30, .28);
   animation: hint-pulse 2.4s ease-in-out infinite alternate;
 }
-@keyframes hint-pulse { from { opacity: .7; } to { opacity: 1; } }
+.jg-hint::before, .jg-hint::after { content: "\2726"; font-size: .7rem; letter-spacing: 0; color: var(--gold-ink); }
+.jg-hint::after { margin-left: -.29rem; } /* takes back the letter-spacing after the last letter */
+@keyframes hint-pulse { from { opacity: .82; } to { opacity: 1; } }
 
 /* the intro is written in once the jungle parts */
 @media (prefers-reduced-motion: no-preference) {
@@ -397,29 +471,39 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
     animation: fx-rise 1.2s cubic-bezier(.22, .76, .25, 1) .8s both, fx-glint 1.8s ease-in-out 2s both;
   }
   html[data-opened] .op-intro > .scroll-cue { animation: cue-in .8s ease 3.8s both; }
+  /* the gold "with" catches the light once it is written */
+  html[data-opened] .opening .joiner { animation: ink 1.5s cubic-bezier(.55, 0, .3, 1) 1.8s forwards, fx-glint 1.6s ease-in-out 3.2s both; }
 }
 @keyframes cue-in { from { opacity: 0; } to { opacity: .9; } }
 
 /* ---- the invitation written on the scroll ----
    Real text, sized in painting pixels so it keeps its place on the parchment at any width.
-   It sits inside the sheet's painted green frame (x 160–740, rows 352–1252). */
+   It sits inside the sheet's painted green frame (x 160–740, rows 352–1252), and is clipped
+   exactly as the sheet is, so the writing is uncovered with the paper as the scroll opens: the
+   sheet shows rows 755 − 483·roll to 847 + 480·roll; the text box spans rows 390–1220. */
 .scroll-text {
   --st-ink: #2c2014;   /* dark brown ink for the running text */
   --st-hi: #3b4510;    /* deep olive, from the hibiscus, for the names and headings */
   --st-gold: #85601c;
-  /* fills the frame, the lines spread evenly over its height */
-  position: absolute; z-index: 3; top: calc(390 * var(--u)); bottom: calc(380 * var(--u));
+  /* on the paper, under the rollers (z-index 2), so the writing goes in under them as they roll */
+  position: absolute; z-index: 1; top: calc(390 * var(--u)); bottom: calc(380 * var(--u));
   left: calc(182 * var(--u)); right: calc(182 * var(--u));
+  clip-path: inset(calc(max(-60, 365 - 483 * var(--roll)) * var(--u)) calc(-60 * var(--u))
+                   calc(max(-60, 373 - 480 * var(--roll)) * var(--u)) calc(-60 * var(--u)));
+}
+/* the lines fill the frame, spread evenly over its height; a layer of their own, so the clip
+   above can follow the scrolling without redrawing the text */
+.scroll-lines {
+  height: 100%; will-change: transform;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
   font-family: var(--serif); font-size: calc(26 * var(--u)); font-weight: 600; line-height: 1.28; color: var(--st-ink);
-  /* a soft glow of clean parchment around every letter, so it reads over the painted leaves
-     (a filter, not text-shadow, which would paint over the gold-glint headings) */
+  /* a soft glow of clean parchment around every letter, so it reads over the painted leaves */
   filter: drop-shadow(0 0 calc(2.5 * var(--u)) rgba(255, 250, 236, .95)) drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 248, 230, .7));
 }
 .scroll-text p { margin: 0; }
 .st-mono {
   display: block; width: calc(118 * var(--u)); aspect-ratio: 197 / 186; flex: none;
-  background: linear-gradient(105deg, var(--st-hi) 40%, #e9cf86 50%, var(--st-hi) 60%) 100% 0 / 300% 100% no-repeat;
+  background: var(--st-hi);
   -webkit-mask: url("/scroll/monogram.webp") center / contain no-repeat;
   mask: url("/scroll/monogram.webp") center / contain no-repeat;
 }
@@ -430,58 +514,9 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .st-small { font-size: .95em; }
 .st-tag { color: var(--st-gold); font-weight: 700; letter-spacing: .12em; }
 .scroll-text .st-name {
-  color: var(--st-hi); font-size: 4.2em; line-height: .95;
-  /* room for the script's swashes, which the ink mask would otherwise cut */
-  padding: 0 .3em; margin: -.04em 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* rolled up, nothing is written yet */
-  .scroll:not([data-unrolled]) .scroll-text .st { opacity: 0; }
-  /* once the scroll has nearly opened, line after line */
-  .scroll-text .st { --at: calc(4.5s + var(--d) * .22s); }
-  .scroll[data-unrolled] .scroll-text .st-rise { animation: fx-rise 1.1s cubic-bezier(.22, .76, .25, 1) var(--at) both; }
-  .scroll[data-unrolled] .scroll-text .st-fade { animation: fx-fade 1s ease var(--at) both; }
-  /* the names are written in like wet ink */
-  .scroll[data-unrolled] .scroll-text .st-ink { animation: fx-ink 1.8s cubic-bezier(.45, .05, .35, 1) var(--at) backwards; }
-  /* headings and the monogram catch a gold glint once they have landed */
-  .scroll-text .st-glint {
-    background: linear-gradient(105deg, currentColor 40%, #e9cf86 50%, currentColor 60%) 100% 0 / 300% 100% no-repeat;
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-    padding: 0 .1em; /* italic and kerned overhangs stay inside the clip */
-  }
-  .scroll[data-unrolled] .scroll-text .st-glint {
-    animation: fx-rise 1.1s cubic-bezier(.22, .76, .25, 1) var(--at) both,
-               fx-glint 1.6s ease-in-out calc(var(--at) + .9s) both;
-  }
-  .scroll[data-unrolled] .scroll-text .st-mono {
-    animation: fx-rise 1.2s cubic-bezier(.22, .76, .25, 1) var(--at) both,
-               fx-glint 1.8s ease-in-out calc(var(--at) + 1s) both;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .st-mono { background: var(--st-hi); }
-}
-
-/* ---- the quill that writes it (components/ScrollPen.tsx) ----
-   With data-pen the lines wait, unwritten, and ScrollPen opens each one behind the nib. */
-.scroll-text[data-pen] .st { animation: none !important; clip-path: polygon(0 0, 0 0, 0 0); }
-.scroll-pen {
-  /* a point at the nib's tip: ScrollPen moves and turns it */
-  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3;
-  pointer-events: none; opacity: 0; will-change: transform, opacity;
-}
-.scroll-pen svg {
-  position: absolute; left: -1px; bottom: -1px; overflow: visible;
-  width: calc(104 * var(--u)); height: calc(104 * var(--u));
-  /* lifted off the paper: a soft shadow below and to the left */
-  filter: drop-shadow(-3px 5px 3px rgba(60, 35, 10, .28));
-}
-/* the ink at the tip: a faint wet sheen while it writes */
-.scroll-pen::after {
-  content: ""; position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(74, 58, 38, .7), transparent 70%);
+  color: var(--st-hi); font-size: 3em; line-height: 1.12;
+  /* room for the script's swashes */
+  padding: 0 .3em; margin: -.06em 0;
 }
 
 /* invitation */
@@ -602,7 +637,8 @@ html[data-fx-ready] .moon-wrap:not(.done, .scratching) { animation: heart-beat 2
 
 /* closing */
 .closing { justify-content: flex-start; padding-top: 7rem; padding-bottom: 0; overflow: hidden; }
-.closing-with { font-size: clamp(1.8rem, 7vw, 2.3rem); color: var(--accent); }
+.closing-with { font-size: clamp(1.8rem, 7vw, 2.3rem); color: var(--gold-ink); }
+.closing-from { color: var(--wine); }
 .closing-with + .closing-with { margin-top: .6rem; }
 .closing-from { font-size: clamp(3.8rem, 17vw, 5.6rem); margin-top: .2rem; white-space: pre-line; }
 .hashtag { margin-top: 1.2rem; font-size: 1.15rem; letter-spacing: .04em; opacity: .9; }
@@ -636,13 +672,15 @@ html[data-fx-ready] .moon-wrap:not(.done, .scratching) { animation: heart-beat 2
 /* music button */
 .music {
   position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 45;
-  width: 3.1rem; height: 3.1rem; border-radius: 50%;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; padding: 0;
   display: grid; place-items: center; cursor: pointer;
-  background: var(--kumkum); color: var(--gold-soft);
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  /* ivory, in a ring of gold foil, the note in wine */
+  color: var(--wine);
+  border: 1.5px solid transparent;
+  background: radial-gradient(circle at 50% 35%, #fffdf7, #f8eedd) padding-box, var(--foil) border-box;
+  box-shadow: 0 0 0 3px rgba(255, 251, 243, .7), 0 6px 18px rgba(91, 21, 39, .18);
 }
-.music .ic-note { width: 1.3rem; height: 1.3rem; }
+.music .ic-note { width: 1.15rem; height: 1.15rem; }
 .music .bars { display: none; gap: 3px; align-items: flex-end; height: 1.1rem; }
 .music .bars i { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: bar 1s ease-in-out infinite; }
 .music .bars i:nth-child(2) { animation-delay: .25s; }
@@ -787,24 +825,36 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
    The words rise, the month comes up in an arched card, its days appear in a wave and the
    celebration's days are ringed in gold ink; then the dates, the place and the button.
    --sd: when the card starts, just as the last letter of the title is rising. */
+/* ---- the gold divider (components/Flourish.tsx): a star between two sweeping lines ---- */
+.flourish { display: block; height: auto; margin-inline: auto; overflow: visible; }
+.flourish .fl-line { stroke-dasharray: 1; }
+.flourish :is(.fl-star, .fl-leaf, .fl-dot) { transform-box: fill-box; transform-origin: center; }
+.closing > .closing-flourish { width: min(14rem, 58vw); margin: 0 auto 1.1rem; }
+
 .save-date { gap: 0; }
 .sd { display: flex; flex-direction: column; align-items: center; }
 .sd-title {
-  margin: 0 0 1.6rem; font: 400 clamp(3.3rem, 15vw, 4.6rem) / 1.25 var(--font-heading), var(--script);
-  color: #3b4510;
+  margin: 0 0 .5rem; font: 400 clamp(3.1rem, 14vw, 4.4rem) / 1.3 var(--script);
+  color: var(--wine);
 }
 .sd-title .rise-line { clip-path: inset(-40% -20% -12% -20%); }
+.sd-flourish { width: min(14rem, 60vw); margin-bottom: 1.8rem; }
 .sd-card {
   position: relative; width: min(21rem, 100%); padding: 4.4rem 1.3rem 1.5rem;
-  background: linear-gradient(#fffaf2, #fbf0df);
-  border: 1px solid rgba(184, 134, 47, .75);
+  /* handmade paper in a frame of gold foil */
+  border: 1.5px solid transparent;
+  background:
+    var(--grain) 0 0 / 220px 220px padding-box,
+    linear-gradient(#fffaf2, #fbf0df) padding-box,
+    var(--foil) border-box;
   border-radius: 50% 50% 1rem 1rem / 8rem 8rem 1rem 1rem; /* an arch over the month */
-  box-shadow: 0 0 0 5px #fffaf2, 0 0 0 6px rgba(184, 134, 47, .4), 0 20px 44px rgba(92, 46, 26, .12);
+  box-shadow: 0 0 0 5px #fffaf2, 0 0 0 6px rgba(184, 134, 47, .45), 0 22px 48px rgba(92, 46, 26, .14);
 }
-/* a gold star at the crown of the arch, and a faint inner arch line */
+/* a gold-foil star at the crown of the arch, and a faint inner arch line */
 .sd-card::before {
   content: "\2726"; position: absolute; left: 50%; top: 1.15rem; translate: -50% 0;
-  font-size: 1.35rem; line-height: 1; color: #b8862f;
+  font-size: 1.45rem; line-height: 1; color: var(--gold-ink);
+  background: var(--foil); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .sd-card::after {
   content: ""; position: absolute; inset: .55rem; pointer-events: none;
@@ -812,7 +862,7 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
 }
 .sd-month {
   margin: 0 0 1rem; font: 600 1.05rem var(--font-lora), Georgia, serif;
-  letter-spacing: .32em; text-transform: uppercase; color: #85601c;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--gold-ink);
 }
 .sd-month span { font-weight: 400; color: #a5844a; }
 .sd-grid {
@@ -830,7 +880,7 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
   margin: 1.8rem 0 .35rem; font: 600 1.05rem var(--font-lora), Georgia, serif;
   letter-spacing: .2em; text-transform: uppercase; color: var(--kumkum-deep);
 }
-.sd-place { margin: 0 0 1.3rem; font: italic 500 1.2rem var(--serif); color: #85601c; }
+.sd-place { margin: 0 0 1.3rem; font: italic 500 1.2rem var(--serif); color: var(--gold-ink); }
 .sd-btn {
   color: #5c1a2b; background: rgba(255, 250, 242, .9); border-color: rgba(184, 134, 47, .8);
   box-shadow: 0 3px 10px rgba(60, 20, 30, .12);
@@ -839,6 +889,11 @@ html[data-reveal-ready] .card .deco[data-reveal]:not([data-shown]) { translate: 
 .sd[data-armed]:not([data-play]) :is(.sd-card, .sd-dates, .sd-place, .sd-actions) { opacity: 0; translate: 0 2rem; }
 .sd[data-armed]:not([data-play]) .sd-day { opacity: 0; scale: .6; }
 .sd[data-armed]:not([data-play]) .sd-ring { stroke-dashoffset: 1; }
+.sd[data-armed]:not([data-play]) .sd-flourish .fl-line { stroke-dashoffset: 1; }
+.sd[data-armed]:not([data-play]) .sd-flourish :is(.fl-star, .fl-leaf, .fl-dot) { opacity: 0; scale: .4; }
+.sd[data-play] .sd-flourish .fl-line { animation: sd-draw 1s cubic-bezier(.45, .05, .3, 1) calc(var(--sd) - .35s) both; }
+.sd[data-play] .sd-flourish .fl-star { animation: sd-pop .6s cubic-bezier(.3, 1.6, .5, 1) calc(var(--sd) - .45s) both; }
+.sd[data-play] .sd-flourish :is(.fl-leaf, .fl-dot) { animation: sd-pop .5s ease calc(var(--sd) + .35s) both; }
 .sd[data-play] .sd-card { animation: sd-up .9s cubic-bezier(.22, .8, .25, 1) var(--sd) both; }
 .sd[data-play] .sd-day { animation: sd-pop .45s cubic-bezier(.3, 1.4, .5, 1) calc(var(--sd) + .35s + var(--i) * .015s) both; }
 .sd[data-play] .sd-ring { animation: sd-draw .65s ease-in-out calc(var(--sd) + 1.05s + var(--k) * .4s) both; }
@@ -968,6 +1023,11 @@ html[data-fx-ready] .seam[data-fx="light"][data-active] .seam-light {
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
+  /* "With love" in gold foil, the same shine crossing it */
+  .closing-with.fx-shine .fx-w {
+    background: var(--foil-shine), var(--foil-text);
+    -webkit-background-clip: text; background-clip: text; /* the shorthand above resets the clip */
+  }
   [data-shown].fx-shine .fx-w {
     --at: calc(var(--reveal-delay, 0ms) + var(--i) * 95ms);
     animation: fx-rise 1.1s cubic-bezier(.22, .76, .25, 1) var(--at) both,
@@ -1086,7 +1146,7 @@ html[data-opened] .thread { opacity: 1; }
    The family names are drawn stroke by stroke, as if by a pen, then the ink fills in. */
 .sig { display: block; width: min(100%, 22rem); height: auto; margin: 0 auto; overflow: visible; }
 .sig-line {
-  font-family: var(--script); font-weight: 700; font-size: 132px;
+  font-family: var(--script); font-weight: 400; font-size: 104px;
   fill: currentColor; stroke: currentColor; stroke-width: .4; stroke-linejoin: round;
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -73,26 +73,29 @@ const SPRIGS: [number, number, number][] = [
 const OUTER = "M12 900V200C12 122 78 92 118 72C136 62 146 50 150 30C154 50 164 62 182 72C222 92 288 122 288 200V900";
 const INNER = "M26 900V206C26 134 86 106 124 88C140 79 147 68 150 54C153 68 160 79 176 88C214 106 274 134 274 206V900";
 
-/** The gold arch, laid behind the names (inside .op-intro, so it follows them) */
-export function TurkishArch() {
+/**
+ * The gold arch, laid behind the names (inside .op-intro, so it follows them). `id` keeps its
+ * pattern and mask ids apart when the page shows it twice.
+ */
+export function TurkishArch({ id = "tz", className = "" }: { id?: string; className?: string }) {
   return (
-    <svg className="tz-arch" viewBox="0 0 300 900" preserveAspectRatio="none" aria-hidden="true">
+    <svg className={`tz-arch ${className}`} viewBox="0 0 300 900" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <pattern id="tz-tile" width="36" height="36" patternUnits="userSpaceOnUse">
+        <pattern id={`${id}-tile`} width="36" height="36" patternUnits="userSpaceOnUse">
           {/* an eight-pointed star in a lattice, as on an Iznik tile */}
           <path d="M18 6L21.5 14.5L30 18L21.5 21.5L18 30L14.5 21.5L6 18L14.5 14.5Z M18 0V6M18 30V36M0 18H6M30 18H36" fill="none" stroke="#b8862f" strokeWidth=".7" />
           <circle cx="18" cy="18" r="2" fill="#b8862f" />
         </pattern>
         {/* the tiles show at the arch's edges only, clear of the writing in the middle */}
-        <radialGradient id="tz-fade" cx="50%" cy="42%" r="60%">
+        <radialGradient id={`${id}-fade`} cx="50%" cy="42%" r="60%">
           <stop offset=".55" stopColor="#000" />
           <stop offset="1" stopColor="#fff" />
         </radialGradient>
-        <mask id="tz-edge">
-          <rect width="300" height="900" fill="url(#tz-fade)" />
+        <mask id={`${id}-edge`}>
+          <rect width="300" height="900" fill={`url(#${id}-fade)`} />
         </mask>
       </defs>
-      <path className="tz-fill" d={`${INNER}Z`} fill="url(#tz-tile)" mask="url(#tz-edge)" />
+      <path className="tz-fill" d={`${INNER}Z`} fill={`url(#${id}-tile)`} mask={`url(#${id}-edge)`} />
       <g className="tz-lines" fill="none" stroke="#b8862f">
         <path pathLength={1} strokeWidth="1.6" d={OUTER} />
         <path pathLength={1} strokeWidth=".8" d={INNER} />
@@ -114,19 +117,22 @@ export function TurkishArch() {
   );
 }
 
-/** The mosaic lanterns on their chains, across the top of the opening screen */
-export default function TurkishDecor() {
+/**
+ * The mosaic lanterns on their chains, across the top of the opening screen. `lamps` and `id`
+ * let another screen hang its own set (ids kept apart).
+ */
+export default function TurkishDecor({ lamps = LAMPS, id = "tzl" }: { lamps?: typeof LAMPS; id?: string }) {
   return (
     <div className="tz" aria-hidden="true">
       <div className="tz-lamps">
-        {LAMPS.map(([x, len, size, delay, sway], i) => (
+        {lamps.map(([x, len, size, delay, sway], i) => (
           <span
             key={i}
             className="tz-lamp"
             style={{ "--x": `${x}%`, "--len": len, "--k": size, "--d": `${delay}s`, "--sw": `${sway}s` } as React.CSSProperties}
           >
             <span className="tz-light" />
-            <Lantern colours={GLASS[i]} uid={`tzl${i}`} />
+            <Lantern colours={GLASS[i % GLASS.length]} uid={`${id}${i}`} />
           </span>
         ))}
       </div>

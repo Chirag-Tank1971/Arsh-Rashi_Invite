@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Flourish from "@/components/Flourish";
 import PlayOnView from "@/components/PlayOnView";
 import RiseText, { riseEnd } from "@/components/RiseText";
 import SaveDateButton from "@/components/SaveDateButton";
@@ -41,6 +42,7 @@ export default function SaveTheDate({ title, days, place, couple }: {
         <span className="sr-only">{title}</span>
         <RiseText as="span" text={title} className="sd-title-line" from={TITLE_AT} step={TITLE_STEP} />
       </h2>
+      <Flourish id="sd" className="sd-flourish" />
       <div className="sd-card">
         <p className="sd-month">
           {month} <span>{y}</span>

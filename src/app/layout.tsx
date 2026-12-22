@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Lora, Pinyon_Script, Tangerine, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Cormorant_Garamond, Lora, Pinyon_Script, Tiro_Devanagari_Hindi } from "next/font/google";
 import { wedding } from "@/config/wedding";
 import "./globals.css";
 import "./event-cards.css";
 
-const script = Tangerine({ variable: "--font-script", weight: ["400", "700"], subsets: ["latin"] });
+// One script for the whole invitation (names, headings, the function cards' event names) and one
+// serif for the words; Lora only for the cards' date, time and venue, Tiro for the Sanskrit.
 const serif = Cormorant_Garamond({
   variable: "--font-serif",
   weight: ["400", "500", "600", "700"],
@@ -41,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${script.variable} ${serif.variable} ${deva.variable} ${heading.variable} ${lora.variable}`}>
+    <html lang="en" className={`${serif.variable} ${deva.variable} ${heading.variable} ${lora.variable}`}>
       <body>{children}</body>
     </html>
   );
