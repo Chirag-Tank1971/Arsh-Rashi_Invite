@@ -2,89 +2,89 @@ import Image from "next/image";
 import type { ScrollText } from "@/config/wedding";
 import Flourish from "./Flourish";
 import ScrollRibbon from "./ScrollRibbon";
-import TurkishDecor, { TurkishArch } from "./TurkishDecor";
-
-// two lanterns inside the arch, either side of the title: [x %, chain, size, delay s, sway s]
-const LAMPS: [number, string, number, number, number][] = [
-  [17, "9svh", 0.9, 1.6, 4.4],
-  [83, "13svh", 0.9, 1.8, 4.9],
-];
 
 /**
- * The scroll, beneath the opening (Jungle.tsx): the invitation written on it as real text. Its
- * section is a tall track and the scroll stays pinned in the middle of the screen while you
- * scroll through it; the scrolling itself unrolls it (ScrollRibbon sets --roll from how far
- * through the track you are). It starts closed: the two rollers lie together in the middle, tied
- * with a ribbon under a wax seal. As you scroll the ribbon slips off, the rollers part and the
- * sheet opens between them, uncovering the writing; scroll back up and it rolls closed again.
+ * The first screen: the garden painting with its scroll (assets-source/scroll-v3), filling the
+ * screen, and the invitation written on the scroll's paper as real text. Its section is a tall
+ * track and the painting stays pinned while you scroll through it; the scrolling itself unrolls
+ * the scroll (ScrollRibbon sets --roll from how far through the track you are).
+ * It starts closed: the bottom roller lies against the top one, sealed with wax, with a title
+ * and a hint on the wall below. As you scroll the seal lifts off and the bottom roller drops to
+ * its place, unrolling the paper and its writing; scroll back up and it rolls closed again.
  * See "hero scroll" in globals.css.
  */
-export default function HeroScroll({
-  text: t,
-  monogram,
-}: {
-  text: ScrollText;
-  /** Read out for the monogram drawn at the top */
-  monogram: string;
-}) {
-  const sizes = "(max-width: 36rem) 100vw, 56svh";
+export default function HeroScroll({ text: t }: { text: ScrollText }) {
   return (
     <div className="hs-stage">
-      {/* behind the scroll: a gold arch with two lanterns; over the closed scroll a title, under
-          it a hint, both fading as it opens (ScrollRibbon) */}
-      <div className="hs-decor" aria-hidden="true">
-        <TurkishArch id="hs" className="hs-arch" />
-        <TurkishDecor id="hsl" lamps={LAMPS} />
-        <div className="hs-words">
-          <p className="hs-title">
-            <span className="script foil">An Invitation</span>
-            <Flourish id="hs" className="hs-flourish" />
-          </p>
-          <p className="hs-hint">
-            Scroll to unroll
-            <span />
-          </p>
-        </div>
-      </div>
       <div className="scroll">
-        {/* the paper sheet (lifted out of the garden painting), opening between the parting rollers */}
-        <div className="hs-sheet" aria-hidden="true">
-          <Image src="/scroll/hs-sheet.webp" width={712} height={1022} alt="" sizes={sizes} />
-        </div>
-        {/* the closed scroll's rollers */}
-        <div className="hs-roll hs-roll-top" aria-hidden="true">
-          <Image src="/scroll/hs-roll-top.webp" width={820} height={100} alt="" sizes={sizes} />
-        </div>
-        <div className="hs-roll hs-roll-bottom" aria-hidden="true">
-          <Image src="/scroll/hs-roll-bottom.webp" width={820} height={105} alt="" sizes={sizes} />
+        {/* the painting, in layers (scripts/scroll-layers.cjs): the garden with the top roller … */}
+        <Image
+          className="hs-paint"
+          src="/scroll/hs-plate.webp"
+          width={1080}
+          height={2340}
+          alt=""
+          sizes="(min-aspect-ratio: 2/3) 47vh, 100vw"
+          loading="eager"
+          fetchPriority="high"
+        />
+        {/* … the paper, uncovered down to the bottom roller as it drops … */}
+        <div className="hs-paper" aria-hidden="true">
+          <Image src="/scroll/hs-paper.webp" width={845} height={1581} alt="" sizes="(min-aspect-ratio: 2/3) 37vh, 79vw" loading="eager" />
         </div>
 
-        {/* the writing, uncovered with the sheet as it opens */}
-        <div className="scroll-text">
-          <div className="scroll-lines">
-            <span className="st st-mono" role="img" aria-label={monogram} />
-            <p className="st-deva" lang="sa">
-              {t.invocation.map((line, i) => (
-                <span key={i} className="st">
-                  {line}
-                </span>
-              ))}
-            </p>
-            <p className="st st-gap">{t.blessingsOf}</p>
-            <p className="st">{t.elders}</p>
-            <p className="st st-hi">{t.hosts}</p>
-            <p className="st">{t.request}</p>
-            <p className="st st-hi st-big">{t.occasion}</p>
-            <p className="st">{t.relation}</p>
-            <p className="st st-name script">{t.bride}</p>
-            <p className="st">{t.joiner}</p>
-            <p className="st st-name script">{t.groom}</p>
-            <p className="st">{t.groomParents}</p>
-            <p className="st st-gap st-tag">{t.hashtag}</p>
+        {/* on the wall under the closed scroll, a gold flourish and a hint, fading as it opens (ScrollRibbon) */}
+        <div className="hs-words" aria-hidden="true">
+          <div className="hs-hint">
+            <Flourish id="hs" className="hs-flourish" />
+            <p>TAP TO REVEAL</p>
+            <span />
           </div>
         </div>
 
-        {/* the ribbon and wax seal over the closed scroll; it also drives the unrolling */}
+        {/* the writing, inside the paper's green frame, uncovered with the paper: each line its own
+            element (.st), so each can come up as the roller passes it */}
+        <div className="scroll-text">
+          <div className="scroll-lines">
+            <span className="st st-ganesh" role="img" aria-label="Shri Ganesh" />
+            <div className="st-deva" lang="sa">
+              {t.invocation.map((line, i) => (
+                <p key={i} className="st">
+                  {line}
+                </p>
+              ))}
+            </div>
+            <div className="st-hosts">
+              <p className="st">{t.hosts}</p>
+              {t.request.map((line, i) => (
+                <p key={i} className="st">
+                  {line}
+                </p>
+              ))}
+              <p className="st">{t.occasion}</p>
+              <p className="st">{t.relation}</p>
+            </div>
+            <p className="st st-name st-bride script">{t.bride}</p>
+            <div className="st-elders">
+              {t.elders.map((line, i) => (
+                <p key={i} className="st">
+                  {line}
+                </p>
+              ))}
+            </div>
+            <p className="st st-with">{t.joiner}</p>
+            <p className="st st-name st-groom script">{t.groom}</p>
+            <p className="st st-parents">{t.groomParents}</p>
+            <p className="st st-tag">{t.hashtag}</p>
+          </div>
+        </div>
+
+        {/* … and the bottom roller, lying against the top one while the scroll is closed */}
+        <div className="hs-roller" aria-hidden="true">
+          <Image src="/scroll/hs-roller.webp" width={1000} height={121} alt="" sizes="(min-aspect-ratio: 2/3) 44vh, 93vw" loading="eager" />
+        </div>
+
+        {/* the wax seal on the closed scroll; it also drives the opening */}
         <ScrollRibbon />
       </div>
     </div>

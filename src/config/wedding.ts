@@ -80,20 +80,18 @@ export interface WeddingEvent {
 
 /** The wording laid over a card picture's blank space (components/EventCard.tsx). */
 export interface CardCopy {
-  /** The clear space to write in, in % of the picture: [top, bottom, left, right] edges */
+  /** The clear space to write in, in % of the picture: [top, bottom, left, right] edges. The
+   *  wording starts at its top edge and runs down (keep it above the buttons, actionsAt). */
   box: [number, number, number, number];
-  /** "dark" ink on a pale picture, or "light" ink on a dark one */
+  /** "dark" ink on a pale picture (a paper-coloured halo), or "light" ink on a dark one */
   tone: "dark" | "light";
-  /** Colour of the title (and the small rule under it) */
+  /** The colour all the wording is written in */
   accent: string;
   /** Text size, 1 = normal; smaller for a tight space */
   scale?: number;
-  kicker?: string;
+  /** The function's name, in script. The day, month, time (or the schedule) and the venue are
+   *  written from the event's own date, start, schedule and venue. */
   title: string;
-  tagline?: string;
-  /** Date, time, venue...: one line each; the first is set a little larger */
-  details: string[];
-  note?: string;
 }
 
 /**
@@ -124,17 +122,18 @@ export interface CardScene {
   boats?: { src: string; area: [number, number, number, number]; drift: number; dur: number }[];
 }
 
-/** The wording on the hero scroll, top to bottom */
+/** The wording on the hero scroll, top to bottom, shown exactly as written here (capitals
+ *  included). Where a value is a list, each entry is a line of its own. */
 export interface ScrollText {
-  /** Devanagari lines under the monogram */
+  /** Devanagari lines under Ganesh ji (an empty list shows none) */
   invocation: string[];
-  blessingsOf: string;
-  elders: string;
   hosts: string;
-  request: string;
+  request: string[];
   occasion: string;
   relation: string;
   bride: string;
+  /** under the bride's name: her grandparents */
+  elders: string[];
   joiner: string;
   groom: string;
   groomParents: string;
@@ -209,21 +208,16 @@ export const wedding: WeddingConfig = {
   // written on the hibiscus scroll (assets-source/scroll-hibiscus.jpg)
   heroCard: {
     text: {
-      invocation: [
-        "।। श्री गणेशाय नमः ।।",
-        "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभः।",
-        "निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा।।",
-      ],
-      blessingsOf: "With the Blessings of",
-      elders: "Smt. Veena Sehgal & Late Sh. Ramesh Sehgal",
-      hosts: "Bhavna & Atul Sehgal",
-      request: "solicit your gracious presence & blessings at the",
-      occasion: "Wedding Ceremony",
-      relation: "of their daughter",
+      invocation: ["।। श्री गणेशाय नमः ।।"],
+      hosts: "BHAVNA & ATUL SEHGAL",
+      request: ["warmly invite you to grace", "the auspicious occasion of the"],
+      occasion: "WEDDING CEREMONY",
+      relation: "of their beloved daughter",
       bride: "Rashi",
+      elders: ["G/Do SMT. VEENA SEHGAL &", "LATE SH. RAMESH SEHGAL"],
       joiner: "with",
       groom: "Arsh",
-      groomParents: "(S/o Meghna & Sanjay Muradia)",
+      groomParents: "(S/O MEGHNA & SANJAY MURADIA)",
       date: "Saturday, 20th February 2027",
       time: "8:30 pm onwards",
       venueLabel: "Venue:",
@@ -279,24 +273,18 @@ export const wedding: WeddingConfig = {
       closingLine: "Let's paint the day in joy!",
       dressCode: "Turkish Chic",
       image: {
-        src: "/events/mehendi-still.webp",
-        video: "/events/mehendi-loop.mp4",
-        width: 720,
-        height: 1560,
+        src: "/events/mehendi.webp", // from assets-source/cards-with-names/Turkish-Mehendi.png
+        width: 1080,
+        height: 2340,
         background: "#f1e6d4",
         alt: "Watercolour of women applying mehendi on cushions and rugs, under a Turkish tiled arch hung with mosaic lanterns and bougainvillea.",
-        actionsAt: 65.5,
-        // inside the arch, below the lanterns and above the women's heads
+        // inside the arch, from just below the lanterns, above the women's heads
         copy: {
-          box: [34, 61.5, 20, 80],
+          box: [34, 59, 20, 80],
           tone: "dark",
           accent: "#1f5466",
           scale: 0.9,
-          kicker: "You are invited to celebrate",
-          title: "Turkish Mehendi",
-          tagline: "A day of colours, culture and celebration as we adorn our hands with love and joy!",
-          details: ["Friday, 19 February 2027", "11:30 AM onwards", "Park Plaza", "Chandigarh Zirakpur"],
-          note: "Dress code: Turkish Chic",
+          title: "Mehendi",
         },
       },
     },
@@ -308,28 +296,23 @@ export const wedding: WeddingConfig = {
       end: "23:30",
       venue: "SOHO Gardens",
       address: "Sector 32, Panchkula",
-      title: "Cocktail Night",
+      title: "Cocktail",
       tagline: "An evening of music, dance and a little filmi drama",
       closingLine: "Bring your best moves!",
       dressCode: "Cocktail glam",
       image: {
-        src: "/events/cocktail-still.webp",
-        video: "/events/cocktail-loop.mp4",
-        width: 720,
-        height: 1560,
+        src: "/events/cocktail.webp", // assets-source/cards-with-names/Cocktail-Night.webp
+        width: 1080,
+        height: 2340,
         background: "#0c111d",
         alt: "Watercolour of four couples dancing on a night-time party stage: crystal chandeliers under ivory arches, a black and gold DJ booth framed by white roses, and towers of champagne glasses.",
-        actionsAt: 58,
-        // the starry night between the chandeliers and the stage
+        // the starry night, from just below the middle chandelier, above the stage
         copy: {
-          box: [23, 59, 12, 88],
+          box: [16, 52, 12, 88],
           tone: "light",
           accent: "#e8c779",
           scale: 1.05,
-          kicker: "You are invited to celebrate",
           title: "Cocktail Night",
-          tagline: "Raise a glass to love, laughter and a night of dancing!",
-          details: ["Friday, 19 February 2027", "7:00 PM onwards", "SOHO Gardens", "Sector 32, Panchkula"],
         },
       },
     },
@@ -346,23 +329,18 @@ export const wedding: WeddingConfig = {
       closingLine: "Come ready to turn a little golden!",
       dressCode: "Shades of yellow",
       image: {
-        src: "/events/haldi-still.webp",
-        video: "/events/haldi-loop.mp4",
-        width: 720,
-        height: 1560,
+        src: "/events/haldi.webp", // from assets-source/cards-with-names/Haldi.png
+        width: 1080,
+        height: 2340,
         background: "#f6ebcf",
         alt: "Watercolour of the bride in yellow with friends applying haldi beside a pool, under marigold garlands and palms.",
-        actionsAt: 51.5,
-        // the pale sky between the garlands and the palms, above the bride
+        // the pale sky between the garlands and the palms, from just below the garlands, above the bride
         copy: {
-          box: [20.5, 47, 23, 77],
+          box: [17, 46, 23, 77],
           tone: "dark",
           accent: "#8a4f0a",
           scale: 0.86,
-          kicker: "You are invited to celebrate",
           title: "Haldi",
-          tagline: "A little sunshine, a splash of yellow and a whole lot of love!",
-          details: ["Saturday, 20 February 2027", "10:30 AM onwards", "Holiday Inn by IHG", "Chandigarh Zirakpur"],
         },
       },
     },
@@ -381,23 +359,19 @@ export const wedding: WeddingConfig = {
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
       schedule: [["Reception of Baraat", "8:00 PM"], ["Pheras", "12:00 Midnight"]],
       image: {
-        src: "/events/wedding-still.webp",
-        video: "/events/wedding-loop.mp4",
-        width: 720,
-        height: 1560,
+        src: "/events/wedding.webp", // from assets-source/cards-with-names/Wedding.png
+        width: 1080,
+        height: 2340,
         background: "#0b0f1b",
         alt: "Watercolour of the bride and groom at a red wedding mandap hung with marigold strings under a starry night sky, family around them.",
-        actionsAt: 49.5,
-        // the night sky above the mandap, clear of the bells and blossom at the corners
+        // the night sky above the mandap, from just below the blossom, clear of the bells at the side
+        // (wide: the schedule's lines are long)
         copy: {
-          box: [12, 45, 17, 85],
+          box: [10, 45.5, 13, 87],
           tone: "light",
           accent: "#f0c97a",
           scale: 1,
-          kicker: "You are invited to celebrate",
           title: "Wedding",
-          tagline: "With your blessings, we begin a lifetime of love together.",
-          details: ["Saturday, 20 February 2027", "Reception of Baraat · 8:00 PM", "Pheras · 12:00 Midnight", "AKM Resorts", "Patiala Road, Zirakpur"],
         },
       },
     },
@@ -414,7 +388,7 @@ export const wedding: WeddingConfig = {
   },
 
   closing: {
-    from: "Sehgal’s\nKapur’s",
+    from: "SEHGAL’S\nKAPUR’S",
     hashtag: "#RAabta",
   },
 
@@ -423,5 +397,6 @@ export const wedding: WeddingConfig = {
   seams: {},
 
   music: "/music/leja.mp3", // "Leja" – Lost Stories & Jai Dhir
-  previewImage: "/preview.jpg",
+  // the opened scroll on cream (scripts/preview-card.cjs, from assets-source/preview/scroll-screenshot.png)
+  previewImage: "/preview-scroll.jpg",
 };

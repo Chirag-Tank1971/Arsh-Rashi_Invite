@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import { wedding as W } from "@/config/wedding";
-import { Diyas, OmMark, Palace, Toran } from "@/components/Decor";
+import { OmMark, Palace, Toran } from "@/components/Decor";
 import Backdrop from "@/components/Backdrop";
 import EventCard from "@/components/EventCard";
 import Rsvp from "@/components/Rsvp";
@@ -10,17 +10,13 @@ import Reveal from "@/components/Reveal";
 import Seam from "@/components/Seam";
 import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
-import Jungle from "@/components/Jungle";
 import Flourish from "@/components/Flourish";
-import RaabtaScene from "@/components/RaabtaScene";
-import SaveTheDate from "@/components/SaveTheDate";
-import TurkishDecor, { TurkishArch } from "@/components/TurkishDecor";
+import FirstTap from "@/components/FirstTap";
+import DateReveal from "@/components/DateReveal";
 import SmoothScroll from "@/components/SmoothScroll";
-import CardSnap from "@/components/CardSnap";
 import Sfx from "@/components/Sfx";
-import { Signature, Words } from "@/components/TextFx";
+import { Words } from "@/components/TextFx";
 import SkyLanterns from "@/components/SkyLanterns";
-import ScrollThread from "@/components/ScrollThread";
 
 export default function Invitation() {
   const couple = `${W.first} & ${W.second}`;
@@ -31,63 +27,35 @@ export default function Invitation() {
 
       <main>
         {W.heroCard ? (
-          <>
-            {/* the opening: the names behind a wall of jungle that parts at a tap */}
-            <section className="scene opening" data-sky="dawn">
-              <TurkishDecor />
-              <div className="op-intro">
-                <TurkishArch />
-                <span className="op-mono" role="img" aria-label={W.monogram} />
-                <h1 className="names" tabIndex={-1}>
-                  <span className="name name-1">{W.first}</span>
-                  <span className="joiner">{W.joiner}</span>
-                  <span className="name name-2">{W.second}</span>
-                </h1>
-                <p className="scroll-cue" aria-hidden="true">
-                  Scroll down
-                  <span />
-                </p>
-              </div>
-              <Jungle />
-            </section>
-            {/* beneath it, the scroll: it unties and unrolls as it comes into view */}
-            <section className="scene hero hero-scroll" data-sky="dusk">
-              <HeroScroll text={W.heroCard.text} monogram={W.monogram} />
-            </section>
-            {/* #Raabta: the palace at the end of the path, the story written on its stones */}
-            <section className="scene raabta" data-sky="dawn" aria-label={`${W.closing.hashtag}: ${W.storyLine}`}>
-              <RaabtaScene tag={W.closing.hashtag} line={W.storyLine} />
-            </section>
-            {/* save the date: the month's calendar with the celebration's days ringed in gold */}
-            <section className="scene save-date" data-sky="dawn">
-              <SaveTheDate {...W.saveTheDate} couple={couple} />
-            </section>
-          </>
+          /* the first screen: the scroll, filling the screen; it unties and unrolls as you scroll */
+          <section className="scene hero hero-scroll" data-sky="dusk">
+            <HeroScroll text={W.heroCard.text} />
+          </section>
         ) : (
-        <section className="scene hero" data-sky="dusk">
-          <Toran />
-          <OmMark />
-          <p className="invocation" lang="sa">
-            {W.invocation}
-          </p>
-          {W.mantra.length > 0 && (
-            <p className="mantra" lang="sa">
-              {W.mantra.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
+          <section className="scene hero" data-sky="dusk">
+            <Toran />
+            <OmMark />
+            <p className="invocation" lang="sa">
+              {W.invocation}
             </p>
-          )}
-          <h1 className="names" tabIndex={-1}>
-            <span className="name name-1">{W.first}</span>
-            <span className="joiner">{W.joiner}</span>
-            <span className="name name-2">{W.second}</span>
-          </h1>
-          <p className="scroll-cue" aria-hidden="true">
-            Scroll to begin
-            <span />
-          </p>
-          <Palace id="hero" />
-        </section>
+            {W.mantra.length > 0 && (
+              <p className="mantra" lang="sa">
+                {W.mantra.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </p>
+            )}
+            <h1 className="names" tabIndex={-1}>
+              <span className="name name-1">{W.first}</span>
+              <span className="joiner">{W.joiner}</span>
+              <span className="name name-2">{W.second}</span>
+            </h1>
+            <p className="scroll-cue" aria-hidden="true">
+              Scroll to begin
+              <span />
+            </p>
+            <Palace id="hero" />
+          </section>
         )}
         <Seam art={W.seams.hero} />
 
@@ -110,6 +78,11 @@ export default function Invitation() {
         <Seam art={W.seams.blessing} />
 
         <Seam art={W.seams.moon} />
+
+        {/* the date, kept back until asked: at a tap two dervishes whirl apart and the days appear */}
+        <section className="scene reveal-date" data-sky="gold">
+          <DateReveal title={W.saveTheDate.title} days={W.saveTheDate.days} />
+        </section>
 
         {W.events.map((ev, i) => (
           <Fragment key={ev.name}>
@@ -150,29 +123,27 @@ export default function Invitation() {
         {W.rsvp.whatsapp && <Seam art={W.seams.rsvp} />}
 
         <section className="scene closing" data-sky="sunset">
+          {/* the couple driving away at sunset: its sky fades up into the page, the words sit in it */}
+          <div className="closing-paint" aria-hidden="true">
+            <Image src="/closing/just-married.webp" alt="" fill sizes="(min-width: 40rem) 47vh, 100vw" />
+          </div>
+          <SkyLanterns />
           {W.logo && (
             <Image className="closing-logo" src={W.logo} alt={`${couple} monogram, ${W.closing.hashtag}`} width={600} height={600} sizes="16rem" />
           )}
           <Flourish id="closing" className="closing-flourish" />
-          <p className="display closing-with fx-shine">
-            <Words text="With love" />
-          </p>
-          <p className="closing-from script">
-            <Signature text={W.closing.from} />
-          </p>
+          {/* plain words that simply fade in (Reveal.tsx; see "closing" in globals.css) */}
+          <p className="display closing-with">With love</p>
+          <p className="closing-from">{W.closing.from}</p>
           {W.closing.hashtag && !W.logo && <p className="hashtag">{W.closing.hashtag}</p>}
-          <SkyLanterns />
-          <Palace id="closing" />
-          <Diyas />
         </section>
       </main>
 
-      <ScrollThread />
+      <FirstTap />
       {W.music && <MusicButton src={W.music} />}
       <Reveal />
       <ScrollFx />
       <SmoothScroll />
-      <CardSnap />
       <Sfx />
     </>
   );

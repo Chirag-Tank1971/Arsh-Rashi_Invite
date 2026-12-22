@@ -288,34 +288,49 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
   left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
   container-type: inline-size;
 }
+/* Set like the printed card, in one ink (the card's accent): the day in script with its ordinal
+   raised beside it, the month in capitals, the function's name in script, then its time and the
+   venue in capitals, with air between the groups. The wording starts at the top of the box (the
+   top of the picture's clear space) and runs down. */
 .pt-box {
   position: absolute;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; text-wrap: balance;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; color: var(--pt-accent);
   font-family: var(--serif); font-size: calc(var(--pt-scale) * 1cqw); line-height: 1.32;
 }
 .pt-box p, .pt-box h2 { margin: 0; }
-.pt-kicker { font-size: 2.5em; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+/* the day: a large script numeral, "th" small at its top right */
+.pt-day {
+  display: flex; align-items: flex-start; justify-content: center; padding-inline: .1em;
+  font: 400 13.5em / 1 "Candlescript", var(--font-heading), cursive;
+}
+.pt-ord { font-size: .36em; line-height: 1; margin: .02em 0 0 .3em; }
 /* event name: calligraphy script (Candlescript if installed, else the Pinyon Script stand-in) */
 .pt-title {
   font-family: "Candlescript", var(--font-heading), cursive;
-  font-size: 9.6em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
-  color: var(--pt-accent); margin-top: .12em !important; padding-inline: .15em;
+  font-size: 10.6em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
+  padding-inline: .15em; white-space: nowrap;
 }
-.pt-rule {
-  display: block; width: 18%; height: max(1px, .25em); margin: 1.1em 0 1em;
-  background: linear-gradient(90deg, transparent, var(--pt-accent), transparent);
+/* the month, the time and the venue: Lora capitals */
+.pt-caps {
+  font-family: var(--font-lora), Georgia, serif; font-size: 3.8em; font-weight: 500; line-height: 1.4;
+  letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
 }
-.pt-tagline { font-size: 3.5em; font-style: italic; font-weight: 500; line-height: 1.3; margin-bottom: .55em !important; }
-/* date, time and venue: Lora */
-.pt-detail { font-family: var(--font-lora), Georgia, serif; font-size: 3.15em; font-weight: 500; line-height: 1.45; }
-.pt-detail.pt-first { font-size: 3.55em; font-weight: 600; color: var(--pt-accent); margin-bottom: .15em !important; }
-.pt-note { font-size: 3.3em; font-style: italic; margin-top: .45em !important; color: var(--pt-accent); }
-/* dark ink on a pale picture: a halo of the paper keeps it clear of the painting behind */
-.pt-dark { color: #3a2716; text-shadow: 0 0 .5em rgba(255, 250, 238, .95), 0 0 1.4em rgba(255, 248, 232, .8); }
-/* light ink on a dark picture */
-.pt-light { color: #f7ecd6; text-shadow: 0 1px .35em rgba(0, 0, 0, .75), 0 0 1.2em rgba(0, 0, 0, .5); }
-.pt-light .pt-title { text-shadow: 0 0 .6em rgba(240, 190, 100, .35), 0 2px .3em rgba(0, 0, 0, .7); }
+.pt-box .pt-month { margin-top: .35em; }
+.pt-box .pt-title { margin-top: .5em; }
+.pt-box .pt-gap { margin-top: 1.9em; }        /* before the time, and before the venue */
+.pt-box .pt-time + .pt-time { margin-top: .15em; }
+/* the buttons, right after the venue in the same column (not placed by --at) */
+.pt-box .pt-actions {
+  position: static; transform: none; pointer-events: auto;
+  width: max-content; max-width: 100cqw; margin-top: 3.4em; padding: 0;
+  text-shadow: none; /* not the wording's halo */
+}
+/* on a pale picture: a halo of the paper keeps the ink clear of the painting behind */
+.pt-dark { text-shadow: 0 0 .5em rgba(255, 250, 238, .95), 0 0 1.4em rgba(255, 248, 232, .8); }
+/* on a dark picture */
+.pt-light { text-shadow: 0 1px .35em rgba(0, 0, 0, .75), 0 0 1.2em rgba(0, 0, 0, .5); }
+.pt-light :is(.pt-title, .pt-day) { text-shadow: 0 0 .6em rgba(240, 190, 100, .35), 0 2px .3em rgba(0, 0, 0, .7); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-fx-ready] .card-picture:not([data-read]) .pt-line { opacity: 0; }
@@ -324,12 +339,8 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
   html[data-fx-ready] .card-picture[data-read] .pt-line {
     animation: pt-rise 1s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
   }
-  html[data-fx-ready] .card-picture[data-read] .pt-rule {
-    animation: pt-rule .9s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
-  }
 }
 @keyframes pt-rise { from { opacity: 0; translate: 0 .9em; } to { opacity: 1; translate: none; } }
-@keyframes pt-rule { from { opacity: 0; scale: 0 1; } to { opacity: 1; scale: 1 1; } }
 
 /* ---- a band of warm light sweeps across the card: once when written, again on hover ---- */
 /* The band slides across (a transform, so nothing is repainted) and is hidden between passes:

@@ -3,8 +3,10 @@ import type { WeddingEvent } from "@/config/wedding";
 /** True for empty values or ones still holding a [placeholder]. */
 export const isPlaceholder = (s?: string) => !s || /\[.*\]/.test(s);
 
-const ord = (n: number) =>
-  n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+/** "st", "nd", "rd" or "th" for a day of the month */
+export const ordinal = (n: number) =>
+  n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+const ord = (n: number) => n + ordinal(n);
 
 /** A wall-clock time in India as a Date. */
 export const ist = (date: string, time = "12:00") => new Date(`${date}T${time}:00+05:30`);

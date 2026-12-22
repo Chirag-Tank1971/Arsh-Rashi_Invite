@@ -33,23 +33,6 @@ export function LinesOfWords({ lines }: { lines: string[] }) {
   });
 }
 
-/**
- * A signature: each line is drawn stroke by stroke, as if by a pen, then the ink fills in
- * (\n separates the lines). SVG text, so it stays real text; see "signature" in globals.css.
- */
-export function Signature({ text }: { text: string }) {
-  const lines = text.split("\n");
-  return (
-    <svg className="sig" viewBox={`0 0 600 ${lines.length * 118 + 34}`} role="img" aria-label={lines.join(" ")}>
-      {lines.map((line, i) => (
-        <text key={i} className="sig-line" x="300" y={108 + i * 118} textAnchor="middle" style={{ "--i": i } as React.CSSProperties}>
-          {line}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
 /** Lines that are written in, left to right, like wet ink (\n separates the lines). */
 export function InkLines({ text }: { text: string }) {
   return text.split("\n").map((line, i) => (

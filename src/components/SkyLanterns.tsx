@@ -1,5 +1,5 @@
 /**
- * Paper sky lanterns drifting up from behind the palace at the end of the invitation.
+ * Paper sky lanterns drifting up from the rooftops of the closing painting at the end of the invitation.
  * Smaller ones are further away, so they rise slower. Pure CSS ("sky lanterns" in globals.css);
  * like every looping animation here they pause while the section is off screen.
  */

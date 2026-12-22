@@ -1,4 +1,4 @@
-/* Decorative SVG art: marigold toran, palace skyline, jharokha arch, door, diyas. */
+/* Decorative SVG art: marigold toran, palace skyline, jharokha arch, door. */
 import Image from "next/image";
 
 export function Toran() {
@@ -150,16 +150,6 @@ export function Palace({ id }: { id: string }) {
 export function DoorArt({ side }: { side: "left" | "right" }) {
   return (
     <Image className="door-art" src={`/art/door-${side}.webp`} alt="" fill sizes="51vw" preload />
-  );
-}
-
-export function Diyas({ count = 9 }: { count?: number }) {
-  return (
-    <div className="diyas" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className="diya" />
-      ))}
-    </div>
   );
 }
 

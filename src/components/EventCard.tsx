@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { EventTheme, WeddingEvent } from "@/config/wedding";
-import { dayParts, formatTime, mapsUrl } from "@/lib/invite";
+import { dayParts, formatTime, mapsUrl, ordinal } from "@/lib/invite";
 import EventArt, { Divider, EventBackdrop } from "./EventArt";
 import CalendarButton from "./CalendarButton";
 import CardScene from "./CardScene";
@@ -42,6 +42,19 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
     // below, TypeScript no longer knows ev.image is set)
     const paper = ev.image.paper ?? ev.image.background ?? "#fbf4e9";
     const copy = ev.image.copy;
+    const dayNum = Number(ev.date.slice(8, 10));
+    // its time, or each part of the day's programme with its time
+    const times = ev.schedule?.length
+      ? ev.schedule.map(([what, when]) => `${what} · ${when}`)
+      : [`${formatTime(ev.start)} onwards`];
+    const actions = (
+      <>
+        <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
+          Get directions
+        </a>
+        <CalendarButton event={ev} couple={couple} />
+      </>
+    );
     // each line of the written wording, in order, for the line-by-line entrance
     let n = 0;
     const line = () => ({ "--i": n++ }) as React.CSSProperties;
@@ -117,29 +130,35 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                     } as React.CSSProperties
                   }
                 >
-                  {copy.kicker && <p className="pt-line pt-kicker" style={line()}>{copy.kicker}</p>}
+                  {/* as on the printed card: the day in script, the month, the function, its time
+                      and the venue (from the event itself) */}
+                  <p className="pt-line pt-day" style={line()}>
+                    {dayNum}
+                    <span className="pt-ord">{ordinal(dayNum)}</span>
+                  </p>
+                  <p className="pt-line pt-caps pt-month" style={line()}>{day.monthYear}</p>
                   <h2 className="pt-line pt-title" id={headingId} style={line()}>{copy.title}</h2>
-                  <span className="pt-line pt-rule" aria-hidden="true" style={line()} />
-                  {copy.tagline && <p className="pt-line pt-tagline" style={line()}>{copy.tagline}</p>}
-                  {copy.details.map((d, i) => (
-                    <p key={d} className={`pt-line pt-detail${i === 0 ? " pt-first" : ""}`} style={line()}>{d}</p>
+                  {times.map((t, i) => (
+                    <p key={t} className={`pt-line pt-caps pt-time${i === 0 ? " pt-gap" : ""}`} style={line()}>{t}</p>
                   ))}
-                  {copy.note && <p className="pt-line pt-note" style={line()}>{copy.note}</p>}
+                  <p className="pt-line pt-caps pt-gap" style={line()}>Venue :-</p>
+                  <p className="pt-line pt-caps" style={line()}>{ev.venue}</p>
+                  {/* the buttons follow the venue, so the wording and they can never overlap */}
+                  <div className="picture-actions pt-actions">{actions}</div>
                 </div>
               </div>
             )}
             <span className="picture-sheen" aria-hidden="true" />
           </div>
-          {/* in the card's own blank paper, between the details and the painting */}
-          <div
-            className="picture-actions"
-            style={ev.image.actionsAt ? ({ "--at": ev.image.actionsAt / 100 } as React.CSSProperties) : undefined}
-          >
-            <a className="btn btn-solid" href={mapsUrl(ev)} target="_blank" rel="noopener">
-              Get directions
-            </a>
-            <CalendarButton event={ev} couple={couple} />
-          </div>
+          {/* without written wording: in the card's own blank paper, between the details and the painting */}
+          {!copy && (
+            <div
+              className="picture-actions"
+              style={ev.image.actionsAt ? ({ "--at": ev.image.actionsAt / 100 } as React.CSSProperties) : undefined}
+            >
+              {actions}
+            </div>
+          )}
         </div>
       </section>
     );
