@@ -474,12 +474,18 @@ html[data-fx-ready] .has-scene[data-paint] .scene-paint { animation: paint-bleed
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--seam), #000 calc(100% - var(--seam)), transparent);
           mask-image: linear-gradient(to bottom, transparent, #000 var(--seam), #000 calc(100% - var(--seam)), transparent);
 }
-/* A finished card picture has busy, high-contrast edges: fade its top in over a longer band
-   (the bottom keeps the short fade so the buttons stay fully visible) */
+/* Finished card pictures run straight into one another, no sky between: each card overlaps the
+   one before by --blend and fades its top in over it, so one painting dissolves into the next
+   paper. Only the first card fades in from the sky, and only the last fades back out to it. */
 .scene.card-picture {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0,0,0,.25) 9svh, #000 24svh, #000 calc(100% - var(--seam)), transparent);
-          mask-image: linear-gradient(to bottom, transparent, rgba(0,0,0,.25) 9svh, #000 24svh, #000 calc(100% - var(--seam)), transparent);
+  --blend: 7svh;
+  --fade-top: var(--blend);
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent calc(100% + 1px));
+          mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent calc(100% + 1px));
 }
+.scene.card-picture + .scene.card-picture { margin-top: calc(-1 * var(--blend)); }
+.scene.card-picture:not(:has(+ .scene.card-picture)) { --fade-bottom: 5svh; }
 
 /* ================= Entrances: each page comes alive as it scrolls into view =================
    ScrollFx adds data-inview to a page once it is well on screen. Without it (reduced motion,

@@ -4,7 +4,7 @@ import { wedding as W } from "@/config/wedding";
 import { Diyas, OmMark, Palace, Toran } from "@/components/Decor";
 import Backdrop from "@/components/Backdrop";
 import Gate from "@/components/Gate";
-import MoonScratch from "@/components/MoonScratch";
+import Countdown from "@/components/Countdown";
 import EventCard from "@/components/EventCard";
 import Rsvp from "@/components/Rsvp";
 import MusicButton from "@/components/MusicButton";
@@ -13,8 +13,9 @@ import Seam from "@/components/Seam";
 import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
 import SmoothScroll from "@/components/SmoothScroll";
+import CardSnap from "@/components/CardSnap";
 import Sfx from "@/components/Sfx";
-import { LinesOfWords, Signature, Words } from "@/components/TextFx";
+import { Signature, Words } from "@/components/TextFx";
 import SkyLanterns from "@/components/SkyLanterns";
 import ScrollThread from "@/components/ScrollThread";
 
@@ -37,7 +38,6 @@ export default function Invitation() {
               Scroll to begin
               <span />
             </p>
-            <Palace id="hero" />
           </section>
         ) : (
         <section className="scene hero" data-sky="dusk">
@@ -84,20 +84,22 @@ export default function Invitation() {
         <Seam art={W.seams.invitation} />
 
         <section className="scene blessing" data-sky="night">
-          <p className="shloka fx-shine" lang="sa">
-            <LinesOfWords lines={W.blessing.sanskrit} />
-          </p>
           <p className="shloka-en fx-soft">
             <Words text={W.blessing.english} />
           </p>
         </section>
         <Seam art={W.seams.blessing} />
 
-        <section className="scene moon" data-sky="night">
-          <h2 className="display moon-title fx-shine">
-            <Words text="Scratch the heart to reveal the date" />
+        <section className="scene countdown-scene" data-sky="night">
+          <p className="countdown-eyebrow">The celebrations begin in</p>
+          <h2 className="display countdown-title fx-shine">
+            <Words text={W.countdownTitle} />
           </h2>
-          <MoonScratch dateText={W.dateText} countdownTo={W.countdownTo} />
+          <span className="countdown-rule" aria-hidden="true" />
+          <Countdown to={W.countdownTo} />
+          <p className="countdown-note fx-soft">
+            <Words text={W.countdownNote} />
+          </p>
         </section>
         <Seam art={W.seams.moon} />
 
@@ -161,6 +163,7 @@ export default function Invitation() {
       <Reveal />
       <ScrollFx />
       <SmoothScroll />
+      <CardSnap />
       <Sfx />
     </>
   );

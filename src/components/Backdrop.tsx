@@ -104,68 +104,6 @@ function Stars() {
   return <canvas ref={ref} className="stars" aria-hidden="true" />;
 }
 
-/* ---------- Moon and sun: "ek raat, ek subah" ----------
-   One night, one morning, told by scrolling: the moon rises behind the palace at the top of
-   the page, crosses the sky over the blessing and the heart, and sets; then the sun rises and
-   arcs over the functions, to set red behind the palace at the end. Each is placed by how far
-   down the page you are (on the element itself, so the page's styles are left alone). */
-
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-
-function Celestial() {
-  const moon = useRef<HTMLDivElement>(null);
-  const sun = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const m = moon.current;
-    const s = sun.current;
-    if (!m || !s) return;
-    let max = 1;
-    let queued = false;
-    // along a low arc: rising at the left, high in the middle, setting at the right
-    const place = (el: HTMLElement, u: number, alpha: number) => {
-      const c = clamp(u);
-      const x = 8 + 84 * c;
-      const y = 84 - 64 * Math.sin(Math.PI * c);
-      el.style.transform = `translate3d(${x.toFixed(2)}vw, ${y.toFixed(2)}vh, 0) translate(-50%, -50%)`;
-      el.style.opacity = alpha.toFixed(3);
-      return c;
-    };
-    const paint = () => {
-      queued = false;
-      const p = clamp(window.scrollY / max);
-      const mu = p / 0.55; // the moon has the first half of the page
-      place(m, mu, clamp((mu + 0.06) / 0.1) * clamp((1.02 - mu) / 0.12));
-      const su = (p - 0.48) / 0.52; // the sun the second
-      const c = place(s, su, clamp(su / 0.1));
-      s.style.setProperty("--dusk", clamp((c - 0.6) / 0.4).toFixed(3)); // reddens as it sets
-    };
-    const measure = () => {
-      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      paint();
-    };
-    const onScroll = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(paint);
-      }
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(document.body);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    measure();
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-  return (
-    <>
-      <div ref={moon} className="celestial moon-orb" aria-hidden="true" />
-      <div ref={sun} className="celestial sun-orb" aria-hidden="true" />
-    </>
-  );
-}
-
 /* ---------- Marigold petals ---------- */
 
 type Petal = {
@@ -316,8 +254,7 @@ export default function Backdrop() {
     <>
       <Sky />
       <Stars />
-      <Celestial />
-      <Petals />
+      {/* falling petals switched off: <Petals /> */}
     </>
   );
 }

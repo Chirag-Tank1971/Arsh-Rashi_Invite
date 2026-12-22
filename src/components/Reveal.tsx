@@ -7,7 +7,9 @@ import { prefersReducedMotion } from "@/lib/invite";
 const TARGETS = [
   ".invitation > *",
   ".blessing > *",
-  ".moon > .moon-title",
+  ".countdown-scene > :not(.countdown)",
+  ".countdown-card",
+  ".picture-frame",
   ".card-body > :not(.card-info)",
   ".card-info > div",
   ".card .deco",

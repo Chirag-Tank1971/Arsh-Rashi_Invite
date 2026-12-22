@@ -152,6 +152,9 @@ export interface WeddingConfig {
   dateText: string;
   /** Countdown target; keep the +05:30 for Indian time */
   countdownTo: string;
+  /** Heading and line under the countdown */
+  countdownTitle: string;
+  countdownNote: string;
   events: WeddingEvent[];
   gallery: { src: string; alt: string }[];
   rsvp: {
@@ -186,8 +189,8 @@ export const wedding: WeddingConfig = {
         "निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा।।",
       ],
       blessingsOf: "With the Blessings of",
-      elders: "Smt. Veena Sehpal & Late Sh. Ramesh Sehpal",
-      hosts: "Bhavna & Atul Sehpal",
+      elders: "Smt. Veena Sehgal & Late Sh. Ramesh Sehgal",
+      hosts: "Bhavna & Atul Sehgal",
       request: "solicit your gracious presence & blessings at the",
       occasion: "Wedding Ceremony",
       relation: "of their daughter",
@@ -228,7 +231,10 @@ export const wedding: WeddingConfig = {
   },
 
   dateText: "19th & 20th\nFebruary 2027",
-  countdownTo: "2027-02-20T16:00:00+05:30", // TIME TO CONFIRM: start of the wedding
+  countdownTo: "2027-02-20T20:30:00+05:30", // the wedding, 8:30 pm (as on the scroll)
+  countdownTitle: "Countdown to 20 February 2027",
+  countdownNote:
+    "Mark your calendars — the celebrations begin on 19 February 2027 and culminate with the wedding on 20 February 2027.",
 
   // TIMES TO CONFIRM: only dates and venues were given, so every start/end time below is a guess.
   events: [
@@ -242,18 +248,17 @@ export const wedding: WeddingConfig = {
       address: "Park Plaza, Zirakpur",
       title: "Turkish Themed Mehendi",
       tagline: "A day of colours, culture and celebration as we adorn our hands with love and joy!",
-      hosts: "Khushi & Aadit",
       closingLine: "Let's paint the day in joy!",
       dressCode: "Turkish Chic",
       image: {
-        src: "/events/mehendi-watercolour.webp",
+        src: "/events/mehendi-card.webp",
         width: 1080,
         height: 2340,
         background: "#fbf4e9",
-        alt: "You are invited to celebrate Rashi & Arsh's Turkish Mehendi. A night of colours, culture and celebration as we adorn our hands with love and joy! Friday, 19 February 2027, 7 PM onwards. Plaza Lawn at Park Plaza, Zirakpur. Dress code: Turkish Chic. Watercolour flowers and a glowing Turkish lantern beside the waterfront.",
+        alt: "You are invited to celebrate the Turkish Mehendi. A night of colours, culture and celebration as we adorn our hands with love and joy! Friday, 19 February 2027, 7 PM onwards. Plaza Lawn at Park Plaza, Zirakpur. Dress code: Turkish Chic. Watercolour flowers and a glowing Turkish lantern beside the waterfront.",
         paper: "#fbf1e9",
         lines: [
-          [16.3, 17.3, 18.4, 81.5], [20.5, 26.5, 7, 91.6], [29.6, 31.9, 9.9, 90], [35, 36.9, 19.8, 80.2],
+          [26.4, 27.4, 18.4, 81.5], [29.6, 31.9, 9.9, 90], [35, 36.9, 19.8, 80.2],
           [37.6, 39.4, 20.6, 79.4], [42.6, 44.7, 24.6, 75.3], [45.9, 46.9, 36.3, 63.6], [49.3, 51, 24.9, 75],
           [52.3, 53.3, 40.4, 59.6], [55.3, 56.6, 32.9, 67],
         ],
@@ -288,16 +293,15 @@ export const wedding: WeddingConfig = {
       closingLine: "Bring your best moves!",
       dressCode: "Cocktail glam",
       image: {
-        src: "/events/cocktail-watercolour.webp",
+        src: "/events/cocktail-invite.webp",
         width: 1080,
         height: 2340,
         background: "#fbf4e9",
-        alt: "You are invited to celebrate Rashi & Arsh's Cocktail Night. Raise a glass to love, laughter and a night of dancing! Friday, 19 February 2027. SOHO Gardens, Panchkula. With love, Khushi & Aadit. Watercolour blue and pink flowers, fairy lights and cocktail glasses.",
+        alt: "You are invited to celebrate the Cocktail Night. Raise a glass to love, laughter and a night of dancing! Friday, 19 February 2027. SOHO Gardens, Panchkula. Watercolour blue and pink flowers, fairy lights and cocktail glasses.",
         paper: "#fbf3ec",
         lines: [
-          [16.3, 17.3, 18.4, 81.5], [20.5, 26.5, 7, 91.6], [29.6, 31.9, 13.1, 86.9], [35, 36.9, 28.7, 71.2],
+          [26.4, 27.4, 18.4, 81.5], [29.6, 31.9, 13.1, 86.9], [35, 36.9, 28.7, 71.2],
           [37.6, 39.4, 33.3, 66.6], [42.6, 44.7, 24.6, 75.3], [47.2, 48.9, 33.1, 66.9], [50.5, 51.6, 37.6, 62.3],
-          [55.5, 57.3, 27.5, 72.4],
         ],
         scene: {
           top: 60,
@@ -323,16 +327,15 @@ export const wedding: WeddingConfig = {
       closingLine: "Come ready to turn a little golden!",
       dressCode: "Shades of yellow",
       image: {
-        src: "/events/haldi-watercolour.webp",
+        src: "/events/haldi-card.webp",
         width: 1080,
         height: 2340,
         background: "#fbf4e9",
-        alt: "You are invited to celebrate Rashi & Arsh's Haldi. A little sunshine, a splash of yellow and a whole lot of love! Saturday, 20 February 2027. Poolside, Holiday Inn, Zirakpur. With love, Khushi & Aadit. Watercolour yellow marigold flowers and a swing draped in yellow fabric beside a pool.",
+        alt: "You are invited to celebrate Rashi & Arsh's Haldi. A little sunshine, a splash of yellow and a whole lot of love! Saturday, 20 February 2027. Poolside, Holiday Inn, Zirakpur. Watercolour yellow marigold flowers and a swing draped in yellow fabric beside a pool.",
         paper: "#fbf2eb",
         lines: [
           [16.3, 17.3, 18.4, 81.5], [20.5, 26.5, 7, 91.6], [29.7, 31.9, 36.9, 63.1], [35, 36.9, 24.3, 75.6],
           [37.6, 39.4, 33.4, 66.5], [42.6, 44.7, 22.3, 77.6], [46.9, 49.2, 27.3, 72.7], [50.5, 51.6, 39.8, 60.2],
-          [55.5, 57.3, 27.5, 72.4],
         ],
         scene: {
           top: 58.5,
@@ -357,15 +360,15 @@ export const wedding: WeddingConfig = {
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
       schedule: [],
       image: {
-        src: "/events/wedding-watercolour.webp",
+        src: "/events/wedding-card.webp",
         width: 1080,
         height: 2340,
         background: "#fbf4e9",
-        alt: "You are invited to celebrate Rashi & Arsh's Wedding. With your blessings, we begin a lifetime of love together. Saturday, 20 February 2027. AKM. With love, Khushi & Aadit. Watercolour roses frame a bride and groom sitting together under a floral mandap.",
+        alt: "You are invited to celebrate Rashi & Arsh's Wedding. With your blessings, we begin a lifetime of love together. Saturday, 20 February 2027. AKM. Watercolour roses frame a bride and groom sitting together under a floral mandap.",
         paper: "#fcf3ec",
         lines: [
           [16.3, 17.3, 18.4, 81.5], [20.5, 26.5, 7, 91.6], [29.6, 31.9, 29.3, 70.6], [35, 36.9, 29.1, 70.8],
-          [37.6, 39.4, 32.2, 67.7], [42.6, 44.7, 22.3, 77.6], [47.2, 48.9, 43.9, 56], [55.5, 57.3, 27.5, 72.5],
+          [37.6, 39.4, 32.2, 67.7], [42.6, 44.7, 22.3, 77.6], [47.2, 48.9, 43.9, 56],
         ],
         scene: {
           top: 61,

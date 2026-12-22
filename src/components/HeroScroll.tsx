@@ -74,12 +74,7 @@ export default function HeroScroll({
         <p className="st st-fade" style={d(11)}>{t.joiner}</p>
         <p className="st st-ink st-name script" style={d(11.6)}>{t.groom}</p>
         <p className="st st-fade" style={d(13.8)}>{t.groomParents}</p>
-        <p className="st st-rise st-hi st-glint st-gap" style={d(14.8)}>{t.date}</p>
-        <p className="st st-fade" style={d(15.6)}>{t.time}</p>
-        <p className="st st-fade st-gap st-small" style={d(16.4)}>{t.venueLabel}</p>
-        <p className="st st-rise st-hi st-glint" style={d(17)}>{t.venue}</p>
-        <p className="st st-fade" style={d(17.8)}>{t.address}</p>
-        <p className="st st-fade st-gap st-tag" style={d(18.6)}>{t.hashtag}</p>
+        <p className="st st-fade st-gap st-tag" style={d(14.8)}>{t.hashtag}</p>
         {/* once unrolled, a quill writes these lines in, one after another */}
         <ScrollPen />
       </div>
