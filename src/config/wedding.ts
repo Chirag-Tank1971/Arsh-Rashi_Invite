@@ -98,7 +98,7 @@ export interface ScrollText {
   occasion: string;
   relation: string;
   groom: string;
-  /** under the groom's name: his grandparents. A line still holding a [placeholder] is not shown */
+  /** under the groom's name: his parents and grandfather. A line still holding a [placeholder] is not shown */
   elders: string[];
   joiner: string;
   bride: string;
@@ -143,8 +143,7 @@ export const wedding: WeddingConfig = {
       occasion: "WEDDING CEREMONY",
       relation: "of their beloved son",
       groom: "Arsh",
-      // Arsh's grandparents: replace the [brackets] with their names and the lines appear
-      elders: ["G/So [GRANDMOTHER] &", "[GRANDFATHER]"],
+      elders: ["S/O MEGHNA & SANJAY MURADIA", "G/So LATE SH.", "SUDERSHAN KUMAR MURADIA"],
       joiner: "with",
       bride: "Rashi",
       brideParents: "(D/O BHAVNA & ATUL SEHGAL)",
