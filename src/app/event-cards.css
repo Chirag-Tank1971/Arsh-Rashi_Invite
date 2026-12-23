@@ -16,9 +16,10 @@
 
 /* ---------------- A finished card picture used as the page ---------------- */
 /* Each card fills the whole screen, edge to edge (object-fit: cover; the pictures are phone
-   shaped, so a phone crops next to nothing). On wide screens the card keeps the full height and
+   shaped, so most Android phones crop next to nothing, and an iPhone, wider for its height in
+   Safari, a little off the top and bottom). On wide screens the card keeps the full height and
    its own width, centred on the ivory page with a soft shadow at its sides. The overlays (text,
-   buttons) follow the picture as drawn, whatever the crop (--hi, below). */
+   buttons) follow the picture as drawn, whatever the crop (--hi and --top, below). */
 .card-picture {
   --btn-bg: #8b1a2b; --btn-ink: #fdf1dc;
   background: transparent;
@@ -57,17 +58,29 @@
 }
 .picture-card {
   display: block; width: 100%; height: 100%;
-  object-fit: cover; object-position: 50% 45%;
+  object-fit: cover; object-position: 50% var(--top);
+}
+/* Where the picture's top is drawn (--top, from the frame's top; below 0 when it is cropped):
+   a picture taller than the screen's shape is cropped 45% from its top and 55% from its bottom,
+   unless that would put the top of its wording (--pt-top, a share of the picture, set by
+   EventCard) in the fade at the top of the frame (8% of it, and 1% more): then less comes off the
+   top and more off the bottom. (iPhones are wider for their height than most Android phones in
+   their browsers, so there the picture is cropped more and this matters.) Beside the picture
+   (a screen narrower than it), the paper shows 45% above it and 55% below. */
+.picture-actions, .picture-art {
+  --top: clamp(min(0px, 100cqh - var(--hi)),
+               max((100cqh - var(--hi)) * .45, 9cqh - var(--pt-top, 1) * var(--hi)),
+               max(0px, 100cqh - var(--hi)));
 }
 /* The row of buttons. On its own it sits in the card's blank paper, 61% of the way down the
    picture: the picture is cropped differently on each screen, so the spot is worked out from the
-   size the picture is actually drawn at (--hi) and how far it is shifted (object-position 45%).
+   size the picture is actually drawn at (--hi) and where its top is (--top).
    Inside the wording (.pt-box .pt-actions, below) it simply follows the venue. */
 .picture-actions {
   --at: .61;
   --hi: max(100cqh, 100cqw / var(--pic-aspect));   /* object-fit: cover */
   position: absolute; left: 0; right: 0;
-  top: calc((100cqh - var(--hi)) * .45 + var(--hi) * var(--at));
+  top: calc(var(--top) + var(--hi) * var(--at));
   transform: translateY(-50%); /* not `translate`: the scroll reveal (Reveal.tsx) animates that one */
   display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; padding: 0 1rem;
 }
@@ -91,7 +104,7 @@
   --wi: calc(var(--hi) * var(--pic-aspect));
   position: absolute; pointer-events: none;
   width: var(--wi); height: var(--hi);
-  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
+  left: calc((100cqw - var(--wi)) * .5); top: var(--top);
   container-type: inline-size;
 }
 /* Set like the printed card, in one ink (the card's accent): the day in script with its ordinal
@@ -122,7 +135,10 @@
   font-size: 9.5em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
   word-spacing: .1em;
   -webkit-text-stroke: .04em currentColor;
-  padding-inline: .15em; text-wrap: balance; /* a long name breaks into two even lines */
+  /* a long name breaks where its words run out of room (wedding.ts keeps words together with a
+     no-break space where the break should not fall). Not text-wrap: balance: with word-spacing,
+     Safari before 2025 broke a balanced line at nearly every word (WebKit bug 292563) */
+  padding-inline: .15em; text-wrap: pretty;
 }
 /* the line under the function's name: Lora italic, on as many lines as it needs */
 .pt-tagline {
@@ -216,7 +232,7 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
   --wi: calc(var(--hi) * var(--pic-aspect));
   position: absolute; pointer-events: none; overflow: clip;
   width: var(--wi); height: var(--hi);
-  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
+  left: calc((100cqw - var(--wi)) * .5); top: var(--top);
   container-type: size;
 }
 .picture-life > * { position: absolute; display: block; }

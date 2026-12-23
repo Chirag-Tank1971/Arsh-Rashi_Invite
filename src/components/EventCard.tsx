@@ -37,6 +37,9 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
           "--pic-bg": image.background ?? "#f4dfc0",
           "--pic": `url(${image.src})`,
           "--pic-aspect": image.width / image.height,
+          // the top of the wording, as a share of the picture: kept clear of the frame's top fade
+          // however the screen crops the picture (--top in event-cards.css)
+          "--pt-top": copy.box[0] / 100,
         } as React.CSSProperties
       }
     >
