@@ -247,7 +247,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    each name with the lines that belong to it, and #RAabta at the foot of the frame. */
 .scroll-text {
   --st-ink: #5c5942;   /* olive grey, for the running text */
-  --st-soft: #69644f;  /* a lighter grey, for the grandparents' and the groom's parents' lines */
+  --st-soft: #69644f;  /* a lighter grey, for the grandparents' and the bride's parents' lines */
   --st-name: #5a5638;  /* olive brown, for the names */
   --st-hi: #3b4510;    /* deep olive, for Ganesh ji */
   --st-gold: #75653f;  /* muted gold, for #RAabta */
@@ -270,10 +270,10 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .st-hosts { margin-top: calc(30 * var(--u)); }
 /* each name sits close over its family's lines (the script's deep line box already leaves room
    under it), with more room before each name and around "with" */
-.st-bride { margin-top: calc(56 * var(--u)); }
+.st-groom { margin-top: calc(56 * var(--u)); }
 .st-elders { margin-top: 0; color: var(--st-soft); }
 .st-with { margin-top: calc(70 * var(--u)); font: italic 500 calc(36 * var(--u)) / 1.58 var(--serif); } /* Lora italic */
-.st-groom { margin-top: calc(70 * var(--u)); }
+.st-bride { margin-top: calc(70 * var(--u)); }
 .st-parents { margin-top: 0; color: var(--st-soft); }
 .st-tag { margin-top: auto; } /* at the foot of the frame */
 /* each line comes up, rising a little into place, as the dropping roller uncovers it

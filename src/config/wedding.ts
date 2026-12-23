@@ -97,17 +97,17 @@ export interface ScrollText {
   request: string[];
   occasion: string;
   relation: string;
-  bride: string;
-  /** under the bride's name: her grandparents */
+  groom: string;
+  /** under the groom's name: his grandparents. A line still holding a [placeholder] is not shown */
   elders: string[];
   joiner: string;
-  groom: string;
-  groomParents: string;
+  bride: string;
+  brideParents: string;
   hashtag: string;
 }
 
 export interface WeddingConfig {
-  /** Names as they appear on the invite (bride's side usually first) */
+  /** Names as they appear on the invite (this is the groom's side's invite, so his is first) */
   first: string;
   second: string;
   /** Monogram logo in /public, shown at the end */
@@ -131,22 +131,23 @@ export interface WeddingConfig {
 }
 
 export const wedding: WeddingConfig = {
-  first: "Rashi",
-  second: "Arsh",
+  first: "Arsh",
+  second: "Rashi",
   logo: "/raabta-watercolour.webp", // from assets-source/raabta-logo.png
   // written on the garden scroll (public/scroll, from assets-source/scroll-v3)
   heroCard: {
     text: {
       invocation: ["।। श्री गणेशाय नमः ।।"],
-      hosts: "BHAVNA & ATUL SEHGAL",
+      hosts: "MEGHNA & SANJAY MURADIA",
       request: ["warmly invite you to grace", "the auspicious occasion of the"],
       occasion: "WEDDING CEREMONY",
-      relation: "of their beloved daughter",
-      bride: "Rashi",
-      elders: ["G/Do SMT. VEENA SEHGAL &", "LATE SH. RAMESH SEHGAL"],
-      joiner: "with",
+      relation: "of their beloved son",
       groom: "Arsh",
-      groomParents: "(S/O MEGHNA & SANJAY MURADIA)",
+      // Arsh's grandparents: replace the [brackets] with their names and the lines appear
+      elders: ["G/So [GRANDMOTHER] &", "[GRANDFATHER]"],
+      joiner: "with",
+      bride: "Rashi",
+      brideParents: "(D/O BHAVNA & ATUL SEHGAL)",
       hashtag: "#RAabta",
     },
   },

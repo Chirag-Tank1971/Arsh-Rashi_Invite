@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ScrollText } from "@/config/wedding";
+import { isPlaceholder } from "@/lib/invite";
 import Flourish from "./Flourish";
 import ScrollRibbon from "./ScrollRibbon";
 
@@ -65,17 +66,17 @@ export default function HeroScroll({ text: t }: { text: ScrollText }) {
               <p className="st">{t.occasion}</p>
               <p className="st">{t.relation}</p>
             </div>
-            <p className="st st-name st-bride script">{t.bride}</p>
+            <p className="st st-name st-groom script">{t.groom}</p>
             <div className="st-elders">
-              {t.elders.map((line, i) => (
+              {t.elders.filter((line) => !isPlaceholder(line)).map((line, i) => (
                 <p key={i} className="st">
                   {line}
                 </p>
               ))}
             </div>
             <p className="st st-with">{t.joiner}</p>
-            <p className="st st-name st-groom script">{t.groom}</p>
-            <p className="st st-parents">{t.groomParents}</p>
+            <p className="st st-name st-bride script">{t.bride}</p>
+            <p className="st st-parents">{t.brideParents}</p>
             <p className="st st-tag">{t.hashtag}</p>
           </div>
         </div>
