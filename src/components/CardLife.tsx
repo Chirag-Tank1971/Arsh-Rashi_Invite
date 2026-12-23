@@ -1,10 +1,11 @@
 import type { CardLife as Life } from "@/config/wedding";
+import LifeVideo from "./LifeVideo";
 
 /*
  * Small movements laid exactly over a card picture (image.life in wedding.ts): lanterns lifted
  * out of it swinging on their chains (over the wall they hid, painted in), trees swaying, the
  * painted stars twinkling, smoke rolling in low from the sides, petals drifting down, marigolds
- * showering from the trees. Plain
+ * showering from the trees, and musicians playing in a clip of the picture (LifeVideo). Plain
  * pictures and CSS, each moving only by transform and opacity, so they cost the page next to
  * nothing; they hold still off screen and with reduced motion. See "card life" in event-cards.css.
  */
@@ -91,6 +92,13 @@ const box = ([x, y, w, h]: Area) => ({ left: `${x}%`, top: `${y}%`, width: `${w}
 export default function CardLife({ life }: { life: Life }) {
   return (
     <div className="picture-life" aria-hidden="true">
+      {life.video && (
+        <LifeVideo
+          src={life.video.src}
+          poster={life.video.poster}
+          style={{ ...box(life.video.area), "--mask": `url(${life.video.mask})` } as Vars}
+        />
+      )}
       {life.wall && <span className="lf-wall" style={{ ...box(life.wall.area), backgroundImage: `url(${life.wall.src})` }} />}
 
       {life.swing?.map((l, i) => (

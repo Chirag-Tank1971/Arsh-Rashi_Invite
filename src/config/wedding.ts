@@ -81,6 +81,11 @@ export interface CardLife {
     src: string; flowers: number; petals: number; size: number;
     from: [number, number, number, number][]; fall: number;
   };
+  /** A silent looping clip of one patch of the picture (`area`) with something alive in it, such
+   *  as musicians playing behind the girls; `mask` shows only them, so the rest is always the
+   *  picture itself, and `poster` (its first frame) stands in until it plays and with reduced
+   *  motion. Made by scripts/mehendi-musicians.py. */
+  video?: { src: string; poster: string; mask: string; area: [number, number, number, number] };
 }
 
 /** The wording on the hero scroll, top to bottom, shown exactly as written here (capitals
@@ -166,17 +171,23 @@ export const wedding: WeddingConfig = {
         height: 2340,
         background: "#f1e6d4",
         alt: "Watercolour of women applying mehendi on cushions and rugs, under a Turkish tiled arch hung with mosaic lanterns and bougainvillea.",
-        // inside the arch: the date between the lowest lanterns (they end about 32% down), the
-        // title below them, and the buttons ending well above the women's heads (about 71% down)
+        // inside the arch: the date and month between the lanterns, the title's short first line
+        // between the lowest ones and its long second line just under them (they end about 32%
+        // down), and the buttons ending above the drummers' fezzes (about 60% down)
         copy: {
-          box: [27, 66, 20, 80],
+          box: [21.5, 59, 20, 80],
           tone: "dark",
           accent: "#1f5466",
-          scale: 0.86,
-          title: "Turkish Tales and Henna Trails",
+          scale: 0.77,
+          title: "Turkish Tales and\u00a0Henna Trails", // (kept together: "and Henna Trails" below)
         },
-        // the seven lanterns swing a little on their chains (a longer chain, slower and less far)
+        // the seven lanterns swing a little on their chains (a longer chain, slower and less far),
+        // and two drummers play in the arch behind the women
         life: {
+          video: {
+            src: "/events/life/mehendi-musicians.mp4", poster: "/events/life/mehendi-musicians.webp",
+            mask: "/events/life/mehendi-musicians-mask.png", area: [17.5, 59.1, 65, 22.05],
+          },
           wall: { src: "/events/life/mehendi-wall.webp", area: [12.87, 3.85, 64.07, 29.06] },
           swing: [
             { src: "/events/life/mehendi-lantern-1.webp", area: [13.15, 4.27, 8.61, 11.03], pivot: [52.15, 1.55], deg: 3, dur: 3.7 },

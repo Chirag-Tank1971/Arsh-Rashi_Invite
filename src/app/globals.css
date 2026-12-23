@@ -295,7 +295,10 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .scroll-text .st-name {
   color: var(--st-name); font-size: calc(102 * var(--u)); line-height: 1;
   padding: 0 .3em; /* room for the script's swashes */
+  -webkit-text-stroke: .04em currentColor; /* bold: the script has one weight, so an outline in its ink */
 }
+/* the groom's name in Alex Brush, a script of the same kind with a plainer capital A */
+.scroll-text .st-groom { font-family: var(--font-groom), var(--script); }
 
 /* ---------- the date, revealed (components/DateReveal.tsx) ----------
    A scratch card: a large olive hibiscus (public/reveal/hibiscus.webp, painted onto a canvas),
@@ -339,6 +342,14 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .rd[data-phase="shown"] .rd-scratch { pointer-events: none; }
 /* scratched enough: what is left of the flower melts away */
 .rd[data-phase="shown"] .rd-scratch { opacity: 0; }
+/* then a gold line on the date's flower's rim (its path: hibiscusRim.ts, in the picture's pixels;
+   it runs round in the motion rules below, and is simply there with reduced motion) */
+.rd-rim {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none; opacity: 0;
+}
+.rd-rim path { fill: none; stroke: url(#rd-rim-gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.rd[data-phase="shown"] .rd-rim { opacity: 1; filter: drop-shadow(0 0 2px rgba(236, 196, 104, .6)); }
 
 /* the days side by side, across the flower's broad middle */
 .rd-days {
@@ -385,12 +396,25 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   /* revealed: the date glows up once */
   .rd[data-phase="shown"] .rd-days,
   .rd[data-phase="shown"] .rd-month { animation: rd-glow 1.6s cubic-bezier(.22, .76, .25, 1) both; }
+  /* and, as the flower melts, the gold line runs round the rim from the notch at the top, down
+     both sides at once to meet at the foot (from a spark of it at the top), glowing as it goes */
+  .rd[data-phase="shown"] .rd-rim { animation: rd-rim-glow 2.8s ease-out .3s both; }
+  .rd[data-phase="shown"] .rd-rim path { animation: rd-rim-run 1.8s cubic-bezier(.45, .05, .35, 1) .3s both; }
 }
 @keyframes rd-gleam { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0 0; } }
 @keyframes rd-glow {
   0% { scale: 1; text-shadow: 0 0 0 transparent; }
   35% { scale: 1.06; text-shadow: 0 0 .3em rgba(214, 170, 80, .75); }
   100% { scale: 1; text-shadow: 0 0 0 transparent; }
+}
+/* (dashes at the path's start and end, each growing to half of it; --rim is its length) */
+@keyframes rd-rim-run {
+  from { stroke-dasharray: 0 var(--rim) 0 0; }
+  to { stroke-dasharray: calc(var(--rim) / 2) 0 calc(var(--rim) / 2) 0; }
+}
+@keyframes rd-rim-glow {
+  0%, 65% { filter: drop-shadow(0 0 5px rgba(255, 214, 120, .95)); }
+  100% { filter: drop-shadow(0 0 2px rgba(236, 196, 104, .6)); }
 }
 
 .btn {

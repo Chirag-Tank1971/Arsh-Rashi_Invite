@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Abhaya_Libre, Great_Vibes, Lora, Tinos, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Abhaya_Libre, Alex_Brush, Great_Vibes, Lora, Tinos, Tiro_Devanagari_Hindi } from "next/font/google";
 import { wedding } from "@/config/wedding";
 import "./globals.css";
 import "./event-cards.css";
@@ -8,6 +8,9 @@ import "./event-cards.css";
 // (Great Vibes) and every other word in Lora. Tiro only for the Sanskrit, and Abhaya Libre only
 // for the writing on the hero scroll.
 const heading = Great_Vibes({ variable: "--font-heading", weight: "400", subsets: ["latin"] });
+// the groom's name on the scroll: a script of the same kind whose capital A reads as an A
+// (Great Vibes' looks like "Cl")
+const groom = Alex_Brush({ variable: "--font-groom", weight: "400", subsets: ["latin"] });
 const abhaya = Abhaya_Libre({ variable: "--font-abhaya", weight: "500", subsets: ["latin"] });
 const lora = Lora({
   variable: "--font-lora",
@@ -46,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-opened: the invitation is open from the start (no gate to tap through first), so the
     // page scrolls and the pieces waiting for it (smooth scrolling) are on
-    <html lang="en" data-opened="" className={`${deva.variable} ${heading.variable} ${lora.variable} ${times.variable} ${abhaya.variable}`}>
+    <html lang="en" data-opened="" className={`${deva.variable} ${heading.variable} ${groom.variable} ${lora.variable} ${times.variable} ${abhaya.variable}`}>
       <body>{children}</body>
     </html>
   );

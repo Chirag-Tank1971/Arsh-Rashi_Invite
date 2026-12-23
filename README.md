@@ -45,4 +45,7 @@ previews find `public/preview-scroll.jpg`.
   - `CalendarButton`, `Rsvp`: "add to calendar" and the WhatsApp reply
 - `src/lib/`: maps and calendar links (`invite.ts`), the sound effects (`sfx.ts`)
 - `scripts/`: one-off image tools (sharp) that make the files in `public/` from the full-size
-  originals in `assets-source/` (not in git: keep a backup of it)
+  originals in `assets-source/` (not in git: keep a backup of it); `mehendi-musicians.py`
+  (Python: `pip install opencv-python numpy imageio-ffmpeg`) makes the drummers' clip on the
+  mehendi card, and `hibiscus-rim.py` the date flower's rim as a line
+  (`src/components/hibiscusRim.ts`), for the gold line that runs round it

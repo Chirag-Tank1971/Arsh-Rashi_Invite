@@ -106,12 +106,14 @@
   font-family: var(--serif); font-size: calc(var(--pt-scale) * 1cqw); line-height: 1.32;
 }
 .pt-box p, .pt-box h2 { margin: 0; }
-/* the day: a large script numeral, "th" small at its top right */
+/* the day: a large script numeral, "th" small at its top right, in bold as the event name is
+   (an outline in the same ink, sized to each, so the small "th" is no heavier than the numeral) */
 .pt-day {
   display: flex; align-items: flex-start; justify-content: center; padding-inline: .1em;
   font: 400 13.5em / 1 var(--script);
+  -webkit-text-stroke: .04em currentColor;
 }
-.pt-ord { font-size: .36em; line-height: 1; margin: .02em 0 0 .3em; }
+.pt-ord { font-size: .36em; line-height: 1; margin: .02em 0 0 .3em; -webkit-text-stroke-width: .04em; }
 /* event name: the calligraphy script (Great Vibes), in bold: the script comes in one weight only,
    so its strokes are thickened with an outline in the same ink (the same on every browser,
    unlike a made-up bold); a little more room between its words than its own narrow space */
@@ -132,7 +134,7 @@
   font-family: var(--font-lora), Georgia, serif; font-size: 3.8em; font-weight: 500; line-height: 1.4;
   letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
 }
-.pt-box .pt-month { margin-top: .35em; }
+.pt-box .pt-month { margin-top: .35em; font-weight: 700; } /* (the date in bold, the time and venue not) */
 .pt-box .pt-title { margin-top: .5em; }
 .pt-box .pt-gap { margin-top: 1.5em; }        /* before the time, and before the venue */
 .pt-box .pt-time + .pt-time { margin-top: .15em; }
@@ -219,6 +221,14 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
 }
 .picture-life > * { position: absolute; display: block; }
 .card-picture[data-idle] .picture-life * { animation-play-state: paused; }
+
+/* a clip of a patch of the picture with something alive in it (LifeVideo.tsx), stretched exactly
+   over that patch; its mask shows only what is new in it, so the rest is the picture itself */
+.lf-video {
+  object-fit: fill; pointer-events: none;
+  -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+          mask: var(--mask) 0 0 / 100% 100% no-repeat;
+}
 
 /* lanterns: the wall they hid, painted in, and over it each one swinging on its chain */
 .lf-wall, .lf-swing { background: no-repeat 0 0 / 100% 100%; }

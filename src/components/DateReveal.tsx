@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { dayParts, emit, ordinal } from "@/lib/invite";
+import { dayParts, emit, ordinal, prefersReducedMotion } from "@/lib/invite";
 import Flourish from "./Flourish";
+import { RIM, RIM_BOX, RIM_LENGTH } from "./hibiscusRim";
 
 /** The olive hibiscus that covers the date: assets-source/hibiscus.png, cut out of its white
  *  (scripts/cut-hibiscus.cjs, which also makes the ivory flower the date sits on) */
@@ -31,6 +32,7 @@ export default function DateReveal({ title, days }: { title: string; days: strin
   const canvas = useRef<HTMLCanvasElement>(null);
   const flower = useRef<HTMLImageElement>(null);
   const date = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const scratch = useRef({
     cells: new Uint8Array(GX * GY),
     /** the cells that count: those well inside the flower (from its picture, when painted) */
@@ -81,6 +83,28 @@ export default function DateReveal({ title, days }: { title: string; days: strin
   // once the date is out, take the guest's focus there (the button is gone)
   useEffect(() => {
     if (phase === "shown") date.current?.focus({ preventScroll: true });
+  }, [phase]);
+
+  // waiting to be scratched: every few seconds the flower swells a little and settles back,
+  // asking to be touched (with the gleam in globals.css). In script, not CSS, so that a touch
+  // in mid-swell eases it back to its size rather than snapping it there under the finger.
+  useEffect(() => {
+    const el = card.current;
+    if (phase !== "ready" || !el || prefersReducedMotion()) return;
+    const swell = el.animate(
+      [
+        { scale: 1, easing: "ease-in-out" },
+        { scale: 1.07, offset: 0.22, easing: "ease-in-out" },
+        { scale: 1, offset: 0.44 },
+        { scale: 1 },
+      ],
+      { duration: 3000, delay: 600, iterations: Infinity },
+    );
+    return () => {
+      const now = getComputedStyle(el).scale;
+      swell.cancel();
+      if (now !== "none" && now !== "1") el.animate([{ scale: now }, { scale: 1 }], { duration: 250, easing: "ease-out" });
+    };
   }, [phase]);
 
   function reveal() {
@@ -169,7 +193,7 @@ export default function DateReveal({ title, days }: { title: string; days: strin
       <h2 className="sr-only">{title}</h2>
       <Flourish id="rd" className="rd-flourish" />
 
-      <div className="rd-card">
+      <div className="rd-card" ref={card}>
         {/* the date, on an ivory flower under the olive one */}
         <div className="rd-date" ref={date} tabIndex={-1} aria-hidden={!shown}>
           <p className="rd-days">
@@ -206,6 +230,25 @@ export default function DateReveal({ title, days }: { title: string; days: strin
           onPointerUp={onUp}
           onPointerCancel={onUp}
         />
+        {/* once it is scratched free, a gold line runs round the date's flower on its rim */}
+        <svg
+          className="rd-rim"
+          viewBox={`0 0 ${RIM_BOX.width} ${RIM_BOX.height}`}
+          style={{ "--rim": `${RIM_LENGTH}px` } as React.CSSProperties}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="rd-rim-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#b8862e" />
+              <stop offset=".35" stopColor="#f3d68a" />
+              <stop offset=".55" stopColor="#c99a3c" />
+              <stop offset=".8" stopColor="#f0cf7c" />
+              <stop offset="1" stopColor="#a8792a" />
+            </linearGradient>
+          </defs>
+          <path d={RIM} />
+        </svg>
       </div>
 
       <p className="rd-hint" aria-hidden="true">
