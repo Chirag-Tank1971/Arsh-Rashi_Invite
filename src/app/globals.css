@@ -293,7 +293,7 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
   padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .hs-tie:focus-visible { outline: 2px solid #b8862f; outline-offset: 4px; border-radius: 12px; }
-.hs-seal { position: absolute; display: block; pointer-events: none; left: calc(10 * var(--u)); top: calc(9 * var(--u)); width: calc(280 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(60, 10, 20, .45)); }
+.hs-seal { position: absolute; display: block; pointer-events: none; left: calc(10 * var(--u)); top: calc(9 * var(--u)); width: calc(280 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(38, 36, 14, .45)); } /* (the hibiscus's olive wax, scripts/recolor-seal.cjs) */
 .hs-seal img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
   /* waiting: the seal swells a little now and then, asking to be opened */
@@ -316,6 +316,39 @@ html[data-opened] .name-2 { animation-delay: 2.2s; }
 .hs-hint p { margin: 0; }
 .hs-hint > span { width: 1px; height: calc(90 * var(--u)); background: linear-gradient(var(--gold-ink), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
 @media (prefers-reduced-motion: reduce) { .hs-words { display: none; } }
+
+/* ---- under the open scroll: an ivory pill button on the fence (rows 2075–2220, between the
+   bottom roller and the hedge), its arrow bobbing, that glides the page on to the next section
+   (ScrollRibbon). ScrollRibbon writes its opacity: nothing until the scroll is nearly open, then
+   it fades in; until then (no data-on) it is hidden, so it cannot be tapped or tabbed to ---- */
+.hs-more {
+  position: absolute; z-index: 3; left: 50%; top: calc(2100 * var(--u)); translate: -50% 0;
+  display: flex; align-items: center; gap: calc(20 * var(--u)); margin: 0;
+  padding: calc(16 * var(--u)) calc(40 * var(--u)) calc(16 * var(--u)) calc(48 * var(--u));
+  border: calc(2.5 * var(--u)) solid var(--gold-ink); border-radius: 999px;
+  background: rgba(255, 247, 232, .94); /* --ivory, the fence just showing through */
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(30, 45, 15, .3);
+  font: 600 calc(32 * var(--u)) / 1 var(--serif); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink);
+  white-space: nowrap; opacity: 0; will-change: opacity;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale .15s ease, background-color .2s ease;
+}
+/* (a bigger target than it looks, for a thumb) */
+.hs-more::before { content: ""; position: absolute; inset: calc(-24 * var(--u)) calc(-16 * var(--u)); }
+.hs-more:not([data-on]) { visibility: hidden; }
+.hs-more:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+.hs-more:active { scale: .96; }
+@media (hover: hover) { .hs-more:hover { background-color: #fffdf8; } }
+.hs-more > span {
+  width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin-top: calc(-10 * var(--u));
+  border: solid var(--gold-ink); border-width: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0;
+  rotate: 45deg; animation: more-bob 1.3s ease-in-out infinite alternate;
+}
+@keyframes more-bob { from { translate: 0 0; } to { translate: 0 calc(9 * var(--u)); } }
+@media (prefers-reduced-motion: reduce) {
+  .hs-more:not([data-on]) { opacity: 1; visibility: visible; } /* (the scroll is shown open) */
+  .hs-more > span { animation: none; }
+}
 
 /* ---------- opening: the jungle parts (components/Jungle.tsx) ----------
    The first screen: the monogram, the names and the dates, behind a wall of jungle drawn in

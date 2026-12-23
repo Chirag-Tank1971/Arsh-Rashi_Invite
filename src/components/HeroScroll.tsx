@@ -11,7 +11,8 @@ import ScrollRibbon from "./ScrollRibbon";
  * It starts closed in the middle of the screen: the two rollers together, sealed with wax, with
  * a hint on the wall below. As you scroll the seal lifts off and the rollers part, the top one
  * rising and the bottom one dropping to their places, unrolling the paper and its writing from
- * the middle out; scroll back up and it rolls closed again. See "hero scroll" in globals.css.
+ * the middle out; scroll back up and it rolls closed again. Once it lies open, a button on the
+ * fence below takes you on down to the next section. See "hero scroll" in globals.css.
  */
 export default function HeroScroll({ text: t }: { text: ScrollText }) {
   return (
@@ -87,7 +88,8 @@ export default function HeroScroll({ text: t }: { text: ScrollText }) {
           <Image src="/scroll/hs-roller.webp" width={1000} height={121} alt="" sizes="(min-aspect-ratio: 2/3) 44vh, 93vw" loading="eager" />
         </div>
 
-        {/* the wax seal on the closed scroll; it also drives the opening */}
+        {/* the wax seal on the closed scroll, which also drives the opening, and the "scroll down"
+            button on the fence below it once it lies open */}
         <ScrollRibbon />
       </div>
     </div>

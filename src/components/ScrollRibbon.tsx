@@ -11,8 +11,10 @@ const OPEN_AT = 0.85;
 /** The scroll follows the page's scrolling a little behind, easing after it, so even a quick
  *  flick unrolls it slowly and smoothly: the time (ms) it takes to close most of the way */
 const EASE_MS = 320;
-/** A tap on the seal glides the page to the open scroll over this long (ms) */
+/** A tap on the seal glides the page to the open scroll over this long (ms) … */
 const GLIDE_MS = 2800;
+/** … and one on "scroll down" glides it on to the next section over this long */
+const NEXT_MS = 1600;
 
 /* In the painting's pixels (1080 wide; see "hero scroll" in globals.css): */
 const PAINT_W = 1080;
@@ -27,6 +29,8 @@ const BOTTOM_RUN = 792;
 const TEXT_TOP = 489;
 /** a line has fully come up once a roller is this far past its middle */
 const LINE_IN = 90;
+/** the "scroll down" hint fades in over the last of the opening, from this far open */
+const MORE_FROM = 0.94;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -37,14 +41,18 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
  * globals.css). How far through the track you are becomes --roll on .scroll (0 sealed, 1 open),
  * eased so it follows the page smoothly: the two rollers part from the middle, the top one
  * rising and the bottom one dropping, forwards and backwards, and each line of the writing comes
- * up (--in on it, 0–1) as they uncover it. The seal lifts off as you begin, and settles back if
+ * up (--in on it, 0–1) as they uncover it; as it finishes opening, a "scroll down" button fades
+ * in below it (.hs-more). The seal lifts off as you begin, and settles back if
  * you scroll up to the closed scroll. Tapping the seal glides the page slowly to where the scroll
- * is fully open (any touch, wheel or key stops the glide).
- * With reduced motion the scroll is simply shown open (CSS), and the seal is not shown.
+ * is fully open, and tapping "scroll down" glides it on to the next section (any touch, wheel or
+ * key stops a glide).
+ * With reduced motion the scroll is simply shown open (CSS), the seal is not shown, and "scroll
+ * down" is always there and jumps.
  */
 export default function ScrollRibbon() {
   const [untied, setUntied] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   /** stops a glide begun by a tap, if one is running */
   const stopGlide = useRef<(() => void) | null>(null);
 
@@ -53,8 +61,10 @@ export default function ScrollRibbon() {
     const track = scroll?.closest<HTMLElement>(".hero-scroll");
     if (!scroll || !track) return;
     if (prefersReducedMotion()) return; // shown open by the CSS, the seal hidden
-    // the hint under the closed scroll, faded out as it opens
+    // the hint under the closed scroll, faded out as it opens, and the button under the open
+    // scroll, faded in as it finishes opening (and only there to tap or tab to while it shows)
     const words = track.querySelector<HTMLElement>(".hs-words");
+    const more = moreButton.current;
     // the lines of the writing, and the painting row of each one's middle
     const lines = Array.from(scroll.querySelectorAll<HTMLElement>(".scroll-text .st"));
     let mids: number[] = [];
@@ -70,6 +80,11 @@ export default function ScrollRibbon() {
     const apply = (roll: number) => {
       scroll.style.setProperty("--roll", roll.toFixed(4));
       if (words) words.style.opacity = Math.max(0, 1 - roll * 5).toFixed(3);
+      if (more) {
+        const o = clamp01((roll - MORE_FROM) / (1 - MORE_FROM));
+        more.style.opacity = o.toFixed(3);
+        more.toggleAttribute("data-on", o > 0);
+      }
       // each line comes up as the parting rollers uncover it (all of them once it is open)
       const top = TOP_EDGE + TOP_RUN * (1 - roll);
       const bottom = BOTTOM_EDGE - BOTTOM_RUN * (1 - roll);
@@ -136,10 +151,27 @@ export default function ScrollRibbon() {
   function open() {
     const track = button.current?.closest<HTMLElement>(".hero-scroll");
     if (!track) return;
-    stopGlide.current?.();
     const run = track.offsetHeight - window.innerHeight;
+    glide(window.scrollY + track.getBoundingClientRect().top + run * OPEN_AT, GLIDE_MS);
+  }
+
+  /** A tap on "scroll down": glide the page on to the top of the next section after the scroll's */
+  function next() {
+    const track = button.current?.closest<HTMLElement>(".hero-scroll");
+    if (!track) return;
+    let el = track.nextElementSibling;
+    while (el && el.tagName !== "SECTION") el = el.nextElementSibling; // (past the seams)
+    const box = (el ?? track).getBoundingClientRect();
+    const to = window.scrollY + (el ? box.top : box.bottom); // (no section after it: its end)
+    if (prefersReducedMotion()) window.scrollTo({ top: to, behavior: "instant" });
+    else glide(to, NEXT_MS);
+  }
+
+  /** Glides the page to `to` (px down it) over `ms`, easing in and out; the reader takes over at
+   *  any touch, wheel or key */
+  function glide(to: number, ms: number) {
+    stopGlide.current?.();
     const from = window.scrollY;
-    const to = from + track.getBoundingClientRect().top + run * OPEN_AT;
     const start = performance.now();
     let id = 0;
     const done = new AbortController();
@@ -149,7 +181,7 @@ export default function ScrollRibbon() {
       stopGlide.current = null;
     };
     const step = (time: number) => {
-      const k = Math.min(1, (time - start) / GLIDE_MS);
+      const k = Math.min(1, (time - start) / ms);
       const e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; // ease in and out
       // (instant: each step is the glide; the page's smooth scrolling would fight it)
       window.scrollTo({ top: from + (to - from) * e, behavior: "instant" });
@@ -164,18 +196,26 @@ export default function ScrollRibbon() {
   }
 
   return (
-    <button
-      ref={button}
-      type="button"
-      className={`hs-tie${untied ? " untied" : ""}`}
-      aria-label="Open the scroll"
-      tabIndex={untied ? -1 : 0}
-      onClick={open}
-    >
-      <span className="hs-seal">
-        {/* the closed scroll is the first screen: its seal loads at once */}
-        <Image src="/scroll/hs-seal.webp" width={240} height={207} alt="" sizes="30vw" loading="eager" fetchPriority="high" />
-      </span>
-    </button>
+    <>
+      <button
+        ref={button}
+        type="button"
+        className={`hs-tie${untied ? " untied" : ""}`}
+        aria-label="Open the scroll"
+        tabIndex={untied ? -1 : 0}
+        onClick={open}
+      >
+        <span className="hs-seal">
+          {/* the closed scroll is the first screen: its seal loads at once */}
+          <Image src="/scroll/hs-seal-hibiscus.webp" width={240} height={207} alt="" sizes="30vw" loading="eager" fetchPriority="high" />
+        </span>
+      </button>
+
+      {/* once it lies open, on the fence below it: on down to the next section */}
+      <button ref={moreButton} type="button" className="hs-more" onClick={next}>
+        Scroll down
+        <span aria-hidden="true" />
+      </button>
+    </>
   );
 }
