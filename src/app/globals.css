@@ -20,7 +20,7 @@
   /* headings and names: Great Vibes, a formal calligraphy script */
   --script: var(--font-heading), "Segoe Script", cursive;
   --serif: var(--font-lora), Georgia, serif; /* Lora: every word that is not a heading or a name */
-  /* the family names at the end: Times New Roman, or Tinos, its stand-in, where it is missing (Android) */
+  /* the scroll's writing and the family names at the end: Times New Roman, or Tinos, its stand-in, where it is missing (Android) */
   --times: "Times New Roman", Times, var(--font-times), serif;
   --deva: var(--font-deva), "Noto Serif Devanagari", serif;
 
@@ -241,16 +241,14 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    is uncovered between the rollers as they part (the top one's lower edge at row
    385 + 785·(1 − roll), the bottom one's upper edge at 1962 − 792·(1 − roll)). Under the rollers
    (z-index 2). ScrollRibbon.tsx knows the box's top row too.
-   The lines are written as wedding.ts gives them (capitals included), all one size, in Abhaya
-   Libre and soft olive inks, after the couple's mockup; the room between them (in painting
+   The lines are written as wedding.ts gives them (capitals included), in Times New
+   Roman and dark green (the names keep their script and olive brown); the room between them (in painting
    pixels, below) sets Ganesh ji and the invocation at the top, the hosts' five lines together,
    each name with the lines that belong to it, and #RAabta at the foot of the frame. */
 .scroll-text {
-  --st-ink: #5c5942;   /* olive grey, for the running text */
-  --st-soft: #69644f;  /* a lighter grey, for the grandparents' and the bride's parents' lines */
+  --st-ink: #1f3d1c;   /* dark green, for all the writing but the names */
   --st-name: #5a5638;  /* olive brown, for the names */
   --st-hi: #3b4510;    /* deep olive, for Ganesh ji */
-  --st-gold: #75653f;  /* muted gold, for #RAabta */
   position: absolute; z-index: 1; top: calc(489 * var(--u)); bottom: calc(462 * var(--u));
   left: calc(215 * var(--u)); right: calc(215 * var(--u));
   clip-path: inset(calc(max(-40, 785 * (1 - var(--roll)) - 104) * var(--u)) calc(-40 * var(--u))
@@ -260,7 +258,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .scroll-lines {
   height: 100%; will-change: transform;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  font-family: var(--font-abhaya), var(--serif); font-size: calc(38 * var(--u)); font-weight: 500; line-height: 1.58; color: var(--st-ink);
+  font-family: var(--times); font-size: calc(39 * var(--u)); font-weight: 400; line-height: 1.5; color: var(--st-ink);
   /* a soft glow of clean parchment around every letter, so it reads over the painted leaves */
   filter: drop-shadow(0 0 calc(2.5 * var(--u)) rgba(255, 250, 236, .95)) drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 248, 230, .7));
 }
@@ -271,10 +269,10 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 /* each name sits close over its family's lines (the script's deep line box already leaves room
    under it), with more room before each name and around "with" */
 .st-groom { margin-top: calc(56 * var(--u)); }
-.st-elders { margin-top: 0; color: var(--st-soft); }
-.st-with { margin-top: calc(70 * var(--u)); font: italic 500 calc(36 * var(--u)) / 1.58 var(--serif); } /* Lora italic */
+.st-elders { margin-top: 0; font-size: calc(36 * var(--u)); }
+.st-with { margin-top: calc(70 * var(--u)); font-style: italic; }
 .st-bride { margin-top: calc(70 * var(--u)); }
-.st-parents { margin-top: 0; color: var(--st-soft); }
+.st-parents { margin-top: 0; font-size: calc(36 * var(--u)); }
 .st-tag { margin-top: auto; } /* at the foot of the frame */
 /* each line comes up, rising a little into place, as the dropping roller uncovers it
    (ScrollRibbon.tsx sets --in on it, 0–1; without it, as with reduced motion, it is simply shown) */
@@ -290,8 +288,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   -webkit-mask: url("/scroll/ganesh.webp") center / contain no-repeat;
   mask: url("/scroll/ganesh.webp") center / contain no-repeat;
 }
-.st-deva { font-family: var(--deva); font-size: calc(34 * var(--u)); font-weight: 400; line-height: 1.4; } /* one weight only: no faux bold */
-.st-tag { font: 700 calc(34 * var(--u)) / 1.58 var(--serif); color: var(--st-gold); letter-spacing: .12em; }
+.st-deva { font-family: var(--deva); font-size: calc(37 * var(--u)); font-weight: 400; line-height: 1.4; } /* one weight only: no faux bold */
+.st-tag { font: 700 calc(37 * var(--u)) / 1.5 var(--times); letter-spacing: .12em; }
 .scroll-text .st-name {
   color: var(--st-name); font-size: calc(102 * var(--u)); line-height: 1;
   padding: 0 .3em; /* room for the script's swashes */

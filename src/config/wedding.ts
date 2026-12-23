@@ -210,7 +210,7 @@ export const wedding: WeddingConfig = {
       venue: "Soho Gardens",
       address: "Panchkula",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=SOHO+Gardens%2C+Sector+32%2C+Panchkula",
-      tagline: "An evening of golden glamour and sparkling spirits.",
+      tagline: "Where Every Clink Creates a Memory & Every Moment Bubbles with Laughter",
       image: {
         src: "/events/cocktail.webp", // assets-source/cards-with-names/Cocktail-Night.webp
         width: 1080,
@@ -223,7 +223,7 @@ export const wedding: WeddingConfig = {
           tone: "light",
           accent: "#e8c779",
           scale: 1.05,
-          title: "The Golden Hour",
+          title: "A Toast to Forever",
         },
         // the stars twinkle, and smoke rolls in from the sides round the dancers' feet
         life: {
@@ -241,7 +241,7 @@ export const wedding: WeddingConfig = {
       venue: "Poolside, Holiday Inn",
       address: "Zirakpur",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Holiday+Inn+by+IHG%2C+Chandigarh+Zirakpur",
-      tagline: "Celebrating the glow of togetherness",
+      tagline: "Painting Love in Shades of Sunshine.",
       image: {
         src: "/events/haldi-couple.webp", // from assets-source/cards-with-names/Haldi-couple.png
         width: 738,
@@ -252,11 +252,11 @@ export const wedding: WeddingConfig = {
         // hanging strands (they end about 11% down), the buttons well above the couple's heads (56%).
         // Wide enough for the title and the line under it on one line each (to the palms' tips)
         copy: {
-          box: [14, 52, 20, 80],
+          box: [14, 52, 15, 85],
           tone: "dark",
           accent: "#8a4f0a",
           scale: 0.86,
-          title: "Petals and Promises",
+          title: "The Hues of Yellow",
         },
         // the palms and banana leaves down each side sway a little in a breeze, and marigolds
         // shower down from them (from the palm tops and their garlands)
@@ -280,7 +280,7 @@ export const wedding: WeddingConfig = {
       end: "02:00",
       venue: "AKM Resorts",
       address: "Patiala Zirakpur Highway",
-      tagline: "Two hearts, one story and a forever waiting to unfold.",
+      tagline: "A night full of Starlit skies and endless ties.",
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
       schedule: [["Reception of Baraat", "8:00 PM"], ["Pheras", "11:30 PM"]],
       image: {
@@ -297,7 +297,7 @@ export const wedding: WeddingConfig = {
           tone: "light",
           accent: "#f0c97a",
           scale: 0.92,
-          title: "The Wedding Chapter",
+          title: "The Eternal Knot",
         },
         // the stars twinkle, and red petals drift down from above
         life: {
