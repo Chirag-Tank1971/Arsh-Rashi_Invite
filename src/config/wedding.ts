@@ -256,7 +256,7 @@ export const wedding: WeddingConfig = {
           tone: "dark",
           accent: "#8a4f0a",
           scale: 0.86,
-          title: "Turmeric Tradition",
+          title: "Petals and Promises",
         },
         // the palms and banana leaves down each side sway a little in a breeze, and marigolds
         // shower down from them (from the palm tops and their garlands)
