@@ -201,37 +201,36 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .hs-hint > span { width: 1px; height: calc(90 * var(--u)); background: linear-gradient(var(--gold-ink), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
 @media (prefers-reduced-motion: reduce) { .hs-words { display: none; } }
 
-/* ---- under the open scroll: an ivory pill button on the fence (rows 2075–2220, between the
-   bottom roller and the hedge), its arrow bobbing, that glides the page on to the next section
+/* ---- once the scroll is open: a round button at the bottom right of the screen, just above the music
+   button and made like it, its arrow moving up and down, that glides the page on to the next section
    (ScrollRibbon). ScrollRibbon writes its opacity: nothing until the scroll is nearly open, then
-   it fades in; until then (no data-on) it is hidden, so it cannot be tapped or tabbed to ---- */
+   it fades in; until then (no data-on) it is hidden, so it cannot be tapped or tabbed to.
+   It is placed from the painting (centred on the stage, 100lvh tall, and often larger than the
+   screen), so the sums below find the screen's own edges; dvh keeps it just above the music
+   button, which is fixed, as a phone's toolbar comes and goes ---- */
 .hs-more {
-  position: absolute; z-index: 3; left: 50%; top: calc(2100 * var(--u)); translate: -50% 0;
-  display: flex; align-items: center; gap: calc(20 * var(--u)); margin: 0;
-  padding: calc(16 * var(--u)) calc(40 * var(--u)) calc(16 * var(--u)) calc(48 * var(--u));
-  border: calc(2.5 * var(--u)) solid var(--gold-ink); border-radius: 999px;
-  background: rgba(255, 247, 232, .94); /* --ivory, the fence just showing through */
-  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(30, 45, 15, .3);
-  font: 600 calc(32 * var(--u)) / 1 var(--serif); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink);
-  white-space: nowrap; opacity: 0; will-change: opacity;
+  position: absolute; z-index: 3;
+  right: calc(max(0px, 50% - 50vw) + max(1rem, env(safe-area-inset-right)));
+  bottom: calc(50% + 50lvh - 100dvh + max(1rem, env(safe-area-inset-bottom)) + 2.75rem + .85rem);
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; padding: 0; margin: 0;
+  display: grid; place-items: center; color: var(--wine);
+  border: 1.5px solid transparent;
+  background: radial-gradient(circle at 50% 35%, #fffdf7, #f8eedd) padding-box, var(--foil) border-box;
+  box-shadow: 0 0 0 3px rgba(255, 251, 243, .7), 0 6px 18px rgba(91, 21, 39, .18);
+  opacity: 0; will-change: opacity;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: scale .15s ease, background-color .2s ease;
+  transition: scale .15s ease;
 }
 /* (a bigger target than it looks, for a thumb) */
-.hs-more::before { content: ""; position: absolute; inset: calc(-24 * var(--u)) calc(-16 * var(--u)); }
+.hs-more::before { content: ""; position: absolute; inset: -.35rem; border-radius: 50%; }
 .hs-more:not([data-on]) { visibility: hidden; }
 .hs-more:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
-.hs-more:active { scale: .96; }
-@media (hover: hover) { .hs-more:hover { background-color: #fffdf8; } }
-.hs-more > span {
-  width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin-top: calc(-10 * var(--u));
-  border: solid var(--gold-ink); border-width: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0;
-  rotate: 45deg; animation: more-bob 1.3s ease-in-out infinite alternate;
-}
-@keyframes more-bob { from { translate: 0 0; } to { translate: 0 calc(9 * var(--u)); } }
+.hs-more:active { scale: .94; }
+.hs-more svg { width: 1.4rem; height: 1.4rem; animation: more-bob .75s ease-in-out infinite alternate; }
+@keyframes more-bob { from { translate: 0 -.28rem; } to { translate: 0 .28rem; } }
 @media (prefers-reduced-motion: reduce) {
   .hs-more:not([data-on]) { opacity: 1; visibility: visible; } /* (the scroll is shown open) */
-  .hs-more > span { animation: none; }
+  .hs-more svg { animation: none; }
 }
 
 /* ---- the invitation written on the scroll ----
@@ -246,7 +245,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    pixels, below) sets Ganesh ji and the invocation at the top, the hosts' five lines together,
    each name with the lines that belong to it, and #RAabta at the foot of the frame. */
 .scroll-text {
-  --st-ink: #1f3d1c;   /* dark green, for all the writing but the names */
+  --st-ink: #0b3d14;   /* dark green, for all the writing but the names */
   --st-name: #5a5638;  /* olive brown, for the names */
   --st-hi: #3b4510;    /* deep olive, for Ganesh ji */
   position: absolute; z-index: 1; top: calc(489 * var(--u)); bottom: calc(462 * var(--u));
@@ -258,7 +257,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .scroll-lines {
   height: 100%; will-change: transform;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  font-family: var(--times); font-size: calc(39 * var(--u)); font-weight: 400; line-height: 1.5; color: var(--st-ink);
+  font-family: var(--times); font-size: calc(42 * var(--u)); font-weight: 400; line-height: 1.45;
+  -webkit-text-stroke: .018em currentColor; /* a little bold: heavier than regular, lighter than the bold cut */ color: var(--st-ink);
   /* a soft glow of clean parchment around every letter, so it reads over the painted leaves */
   filter: drop-shadow(0 0 calc(2.5 * var(--u)) rgba(255, 250, 236, .95)) drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 248, 230, .7));
 }
@@ -269,10 +269,10 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 /* each name sits close over its family's lines (the script's deep line box already leaves room
    under it), with more room before each name and around "with" */
 .st-groom { margin-top: calc(56 * var(--u)); }
-.st-elders { margin-top: 0; font-size: calc(36 * var(--u)); }
-.st-with { margin-top: calc(70 * var(--u)); font-style: italic; }
-.st-bride { margin-top: calc(70 * var(--u)); }
-.st-parents { margin-top: 0; font-size: calc(36 * var(--u)); }
+.st-elders { margin-top: 0; font-size: calc(38 * var(--u)); }
+.st-with { margin-top: calc(56 * var(--u)); font-style: italic; }
+.st-bride { margin-top: calc(56 * var(--u)); }
+.st-parents { margin-top: 0; font-size: calc(38 * var(--u)); }
 .st-tag { margin-top: auto; } /* at the foot of the frame */
 /* each line comes up, rising a little into place, as the dropping roller uncovers it
    (ScrollRibbon.tsx sets --in on it, 0–1; without it, as with reduced motion, it is simply shown) */
@@ -288,8 +288,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   -webkit-mask: url("/scroll/ganesh.webp") center / contain no-repeat;
   mask: url("/scroll/ganesh.webp") center / contain no-repeat;
 }
-.st-deva { font-family: var(--deva); font-size: calc(37 * var(--u)); font-weight: 400; line-height: 1.4; } /* one weight only: no faux bold */
-.st-tag { font: 700 calc(37 * var(--u)) / 1.5 var(--times); letter-spacing: .12em; }
+.st-deva { font-family: var(--deva); font-size: calc(40 * var(--u)); font-weight: 400; line-height: 1.4; } /* one weight only: no faux bold */
+.st-tag { font: 700 calc(40 * var(--u)) / 1.45 var(--times); letter-spacing: .12em; }
 .scroll-text .st-name {
   color: var(--st-name); font-size: calc(102 * var(--u)); line-height: 1;
   padding: 0 .3em; /* room for the script's swashes */

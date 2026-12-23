@@ -42,7 +42,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
  * eased so it follows the page smoothly: the two rollers part from the middle, the top one
  * rising and the bottom one dropping, forwards and backwards, and each line of the writing comes
  * up (--in on it, 0–1) as they uncover it; as it finishes opening, a "scroll down" button fades
- * in below it (.hs-more). The seal lifts off as you begin, and settles back if
+ * in at the bottom right (.hs-more). The seal lifts off as you begin, and settles back if
  * you scroll up to the closed scroll. Tapping the seal glides the page slowly to where the scroll
  * is fully open, and tapping "scroll down" glides it on to the next section (any touch, wheel or
  * key stops a glide).
@@ -211,10 +211,11 @@ export default function ScrollRibbon() {
         </span>
       </button>
 
-      {/* once it lies open, on the fence below it: on down to the next section */}
-      <button ref={moreButton} type="button" className="hs-more" onClick={next}>
-        Scroll down
-        <span aria-hidden="true" />
+      {/* once it lies open, an arrow at the bottom right: on down to the next section */}
+      <button ref={moreButton} type="button" className="hs-more" aria-label="Scroll down" onClick={next}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 4v16M5.5 13.5 12 20l6.5-6.5" />
+        </svg>
       </button>
     </>
   );
