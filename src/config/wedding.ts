@@ -143,7 +143,7 @@ export const wedding: WeddingConfig = {
       occasion: "WEDDING CEREMONY",
       relation: "of their beloved son",
       groom: "Arsh",
-      elders: ["( S/O MEGHNA & SANJAY MURADIA", "G/So LATE SH.", "SUDERSHAN KUMAR MURADIA )"],
+      elders: ["(LT SMT. KAMLESH MURADIA & LT SH. SUDERSHAN KUMAR MURADIA)"],
       joiner: "with",
       bride: "Rashi",
       brideParents: "(D/O BHAVNA & ATUL SEHGAL)",
