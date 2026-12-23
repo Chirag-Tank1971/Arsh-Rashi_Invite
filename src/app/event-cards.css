@@ -1,204 +1,20 @@
 /* =========================================================
-   Function cards — one illustrated invitation per event.
-   Shared layout first, then one block per theme.
+   Function cards — one illustrated invitation per event (components/EventCard.tsx).
    ========================================================= */
 
-/* Each event is a full-page scene: art fills the page, text sits in a centred column (.card-stage). */
+/* Each event is a full-page scene: its painted card fills the screen. */
 .scene.card {
-  --pt: 7rem;           /* room for the art at the top */
-  --pb: 8.5rem;         /* room for the art at the bottom */
-  --px: 1.7rem;
   position: relative; isolation: isolate; overflow: hidden;
   display: block; width: 100%; min-height: 100lvh; padding: 0;
   color: var(--ink);
   text-align: center;
 }
-.card-stage {
-  position: relative; z-index: 1;
-  width: min(100%, 34rem); min-height: 100lvh; margin: 0 auto;
-  padding: var(--pt) var(--px) var(--pb);
-  display: flex; flex-direction: column; justify-content: center;
-}
-.card-panel { display: none; }
-.deco { position: absolute; z-index: 0; pointer-events: none; height: auto; }
-.card-body { position: relative; z-index: 1; }
 
-/* Border motifs repeat across the page width; the middle copy lines up with the text column */
-.strip { top: 0; left: 0; right: 0; display: flex; justify-content: center; overflow: hidden; --tile: min(100vw, 28rem); }
-.strip svg { display: block; flex: 0 0 var(--tile); width: var(--tile); height: auto; }
-
-.card-kicker {
-  text-transform: uppercase; letter-spacing: .16em;
-  font-size: .74rem; font-weight: 600; line-height: 1.5;
-  max-width: 30ch; margin-inline: auto;
-}
-.card-couple { font-size: clamp(2.9rem, 13vw, 3.6rem); color: var(--accent); margin-top: .35rem; }
-.card-event {
-  text-transform: uppercase; letter-spacing: .32em; padding-left: .32em;
-  font-size: 1.25rem; font-weight: 600; color: var(--accent);
-  margin-top: .15rem;
-}
-.card-divider { display: block; width: 9rem; height: 1.5rem; margin: .55rem auto; color: var(--line); }
-.card-tagline { font-style: italic; font-size: 1.18rem; line-height: 1.4; max-width: 24ch; margin-inline: auto; }
-.card-join { margin-top: 1.1rem; }
-.card-title { font-size: clamp(2.5rem, 11vw, 3.1rem); color: var(--accent); margin-top: .15rem; }
-.card-rule {
-  display: block; width: 72%; height: 1px; margin: 1rem auto;
-  background: linear-gradient(90deg, transparent, var(--line), transparent);
-}
-
-.card-info {
-  display: grid; grid-template-columns: 1fr .85fr 1.2fr; margin: 0;
-  text-transform: uppercase; letter-spacing: .05em;
-  font-size: .74rem; font-weight: 600; line-height: 1.45;
-  font-variant-numeric: lining-nums;
-}
-.card-info > div { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 0 .3rem; }
-.card-info > div + div { border-left: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.card-info dt { line-height: 0; }
-.card-info dt svg {
-  width: 1.35rem; height: 1.35rem; color: var(--accent);
-  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-}
-.card-info dd { margin: 0; }
-.card-address { font-weight: 500; opacity: .85; }
-
-.card-schedule {
-  list-style: none; margin: 1.1rem auto 0; padding: .8rem 0 0; max-width: 16.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-}
-.card-schedule li { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.05rem; }
-.card-schedule li span:last-child { font-variant-numeric: lining-nums; white-space: nowrap; }
-
-.card-love { font-size: 2.7rem; color: var(--accent); margin-top: 1.2rem; line-height: .95; }
-.card-love small { font-size: .72em; }
-.card-closing { font-style: italic; font-size: 1.15rem; margin-top: .7rem; }
-.card-dress {
-  display: inline-flex; flex-direction: column; margin-top: 1.2rem;
-  padding: .4rem 1.7rem .5rem; line-height: 1.25; font-size: 1.15rem; font-weight: 500;
-  background: var(--badge-bg); color: var(--badge-ink);
-  border-radius: 14px;
-  box-shadow: 0 0 0 3px var(--badge-bg), 0 0 0 4.5px var(--line);
-}
-.card-dress span { font-style: italic; font-size: .95rem; font-weight: 400; }
-.card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.5rem; }
+/* the card's own button colour */
 .card .btn-solid { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
 .card .btn-solid:hover { background: color-mix(in srgb, var(--btn-bg) 85%, white); }
 
-/* ---------------- Haldi: marigold courtyard in the sun ---------------- */
-.card-haldi {
-  --pt: 6.4rem; --pb: 9rem;
-  --ink: #5e2a00; --accent: #a63c06; --line: #d9730d;
-  --btn-bg: #a63c06; --btn-ink: #fff4d6; --badge-bg: #f2780c; --badge-ink: #fff8e6;
-  /* the rays' angle and strength are registered properties (below) so they can animate */
-  background:
-    repeating-conic-gradient(from var(--rays) at 50% 24%, rgb(255 255 255 / var(--ray-a)) 0 5deg, transparent 5deg 13deg),
-    radial-gradient(circle at 50% 24%, #fffbe6 0 16%, #ffe68a 50%, #f9c440 100%);
-}
-@property --rays { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --ray-a { syntax: "<number>"; inherits: false; initial-value: .28; }
-.card-haldi::after {
-  content: ""; position: absolute; inset: 10px; z-index: 0; pointer-events: none;
-  border: 2px dashed rgba(166, 60, 6, .4); border-radius: 18px;
-}
-.haldi-leaf { bottom: -14px; width: min(33%, 8.5rem); }
-.haldi-leaf.left { left: -7%; transform: rotate(-14deg); }
-.haldi-leaf.right { right: -7%; transform: scaleX(-1) rotate(-14deg); }
-.haldi-urli { bottom: 12px; left: 50%; width: min(60%, 14rem); transform: translateX(-50%); }
-
-/* ---------------- Mehendi: Turkish courtyard ---------------- */
-.card-mehendi {
-  --pt: 9.2rem; --pb: 11.5rem;
-  --ink: #2b2a5c; --accent: #8b1a2b; --line: #b8862f;
-  --btn-bg: #8b1a2b; --btn-ink: #fdf1dc; --badge-bg: #8b1a2b; --badge-ink: #fdf1dc;
-  /* Iznik tile wall around the arch */
-  background: #1f3f8f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Crect width='26' height='26' fill='%231f3f8f'/%3E%3Cpath d='M13 2 L16 10 L24 13 L16 16 L13 24 L10 16 L2 13 L10 10Z' fill='%23f6efe0'/%3E%3Ccircle cx='13' cy='13' r='3.2' fill='%23c0392b'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%2367a9e0'/%3E%3Ccircle cx='26' cy='0' r='3.5' fill='%2367a9e0'/%3E%3Ccircle cx='0' cy='26' r='3.5' fill='%2367a9e0'/%3E%3Ccircle cx='26' cy='26' r='3.5' fill='%2367a9e0'/%3E%3C/svg%3E");
-}
-.card-mehendi .card-panel {
-  display: block; position: absolute; top: 12px; bottom: 12px; left: 50%; z-index: 0;
-  width: min(calc(100% - 24px), 36rem); transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 38%, #fef4e2 0%, #f6e0bd 70%, #edcb9c 100%);
-  border-radius: 50% 50% 6px 6px / 12% 12% 6px 6px;
-  box-shadow: inset 0 0 0 2px #c99a3c, inset 0 0 0 6px #fef4e2, inset 0 0 0 7px #c99a3c;
-}
-.m-lanterns { top: 0; left: 4%; width: min(42%, 10rem); }
-.m-bloom-tr { top: 0; right: 0; width: min(56%, 13rem); }
-.m-vase { bottom: 12px; left: 6px; width: min(38%, 9rem); }
-.m-skyline { bottom: 12px; right: 12px; width: min(54%, 13rem); }
-
-/* ---------------- Sangeet: spotlights and fairy lights ---------------- */
-.card-sangeet {
-  --pt: 7rem; --pb: 8.4rem;
-  --ink: #f6e7c1; --accent: #f3cf7a; --line: #e3bd6b;
-  --btn-bg: #e3bd6b; --btn-ink: #1a1440; --badge-bg: #2a1650; --badge-ink: #ffd2ec;
-  background: radial-gradient(ellipse at 50% 0%, #46207a 0%, #1a1440 55%, #0e0b26 100%);
-}
-.card-sangeet .card-couple,
-.card-sangeet .card-title { text-shadow: 0 0 18px rgba(255, 95, 162, .6); }
-.s-beams { inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .65; }
-.s-frame { top: 8px; left: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
-.s-lights { top: 6px; }
-.s-notes { top: 62px; left: 0; width: 100%; }
-.s-dhol { bottom: 18px; left: 50%; width: min(70%, 16.5rem); transform: translateX(-50%); }
-.bulb { filter: drop-shadow(0 0 3px #ffd36b); animation: twinkle 2.2s ease-in-out infinite alternate; }
-.bulb:nth-child(3n) { animation-delay: .7s; }
-.bulb:nth-child(4n) { animation-delay: 1.3s; }
-@keyframes twinkle { to { opacity: .35; } }
-
-/* ---------------- Wedding: under the mandap ---------------- */
-.card-wedding {
-  --pt: 7rem; --pb: 9rem; --px: 2.6rem;
-  --ink: #fce9c6; --accent: #f3cf7a; --line: #e3bd6b;
-  --btn-bg: #e3bd6b; --btn-ink: #4a0c1a; --badge-bg: #e3bd6b; --badge-ink: #4a0c1a;
-  background:
-    radial-gradient(rgba(227, 189, 107, .16) 1px, transparent 1.6px) 0 0 / 16px 16px,
-    radial-gradient(circle at 50% 30%, #921d31, #6a1022 70%, #4a0c1a);
-  box-shadow:
-    inset 0 0 0 6px #5c0e1e, inset 0 0 0 7.5px #e3bd6b,
-    inset 0 0 0 11px #5c0e1e, inset 0 0 0 12px rgba(227, 189, 107, .6);
-}
-.w-pillar {
-  top: 5.2rem; bottom: 6.5rem; width: 13px; border-radius: 2px;
-  background: repeating-linear-gradient(90deg, #a87a28 0 2px, #f3d48a 2px 5px, #c99a3c 5px 7px);
-  box-shadow: 0 0 0 1px #6e4a12;
-}
-.w-pillar::before, .w-pillar::after {
-  content: ""; position: absolute; left: -5px; right: -5px; height: 8px;
-  background: #e3bd6b; border-radius: 2px; box-shadow: 0 0 0 1px #6e4a12;
-}
-.w-pillar::before { top: -8px; }
-.w-pillar::after { bottom: -8px; }
-.w-pillar.left { left: 20px; }
-.w-pillar.right { right: 20px; }
-.w-altar { bottom: 16px; left: 50%; width: min(72%, 17rem); transform: translateX(-50%); }
-.w-altar .flame { transform-origin: 120px 66px; animation: fire 1.2s ease-in-out infinite alternate; }
-.w-altar .flame.f2 { animation-duration: .9s; }
-@keyframes fire { to { transform: scale(.9, 1.08); } }
-
-/* ---------------- Reception: champagne evening ---------------- */
-.card-reception {
-  --pt: 9rem; --pb: 8.4rem;
-  --ink: #5c1a2b; --accent: #8b2a3e; --line: #b8894a;
-  --btn-bg: #8b2a3e; --btn-ink: #fff6ee; --badge-bg: #f6d6d0; --badge-ink: #5c1a2b;
-  background: linear-gradient(180deg, #fdf3ea 0%, #f6dcd2 100%);
-}
-.card-reception .card-stage::after {
-  content: ""; position: absolute; inset: 10px; z-index: 0; pointer-events: none;
-  border: 1.5px solid #b8894a; border-radius: 999px 999px 12px 12px / 210px 210px 12px 12px;
-}
-.r-chandelier { top: 22px; left: 50%; width: min(36%, 8.5rem); transform: translateX(-50%); }
-.r-bloom { bottom: 0; width: min(42%, 10rem); }
-.r-bloom.left { left: 0; }
-.r-bloom.right { right: 0; }
-.r-glasses { bottom: 16px; left: 50%; width: min(32%, 7.5rem); transform: translateX(-50%); }
-
-@media (prefers-reduced-motion: reduce) {
-  .bulb, .w-altar .flame { animation: none; }
-}
-
 /* ---------------- A finished card picture used as the page ---------------- */
-/* Phones: the picture covers the whole screen (top and bottom trim slightly on shorter phones).
-   Wide screens: the picture is full height in the centre, a blurred copy fills the sides. */
 /* Each card fills the whole screen, edge to edge (object-fit: cover; the pictures are phone
    shaped, so a phone crops next to nothing). On wide screens the card keeps the full height and
    its own width, centred on the ivory page with a soft shadow at its sides. The overlays (text,
@@ -243,10 +59,10 @@
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 45%;
 }
-/* The buttons sit in the card's own blank paper, between the last line of details and the top of
-   the painting (61% of the way down on all four cards; per card: image.actionsAt in wedding.ts).
-   The picture is cropped differently on each screen, so the spot is worked out from the size the
-   picture is actually drawn at (--hi) and how far it is shifted (object-position 45%). */
+/* The row of buttons. On its own it sits in the card's blank paper, 61% of the way down the
+   picture: the picture is cropped differently on each screen, so the spot is worked out from the
+   size the picture is actually drawn at (--hi) and how far it is shifted (object-position 45%).
+   Inside the wording (.pt-box .pt-actions, below) it simply follows the venue. */
 .picture-actions {
   --at: .61;
   --hi: max(100cqh, 100cqw / var(--pic-aspect));   /* object-fit: cover */
@@ -263,32 +79,9 @@
 }
 .picture-actions .btn-solid { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
 
-/* the picture and what is laid on it (glows, painting layer, line covers, sheen).
+/* the picture and what is laid on it (its moving parts, the wording, the sheen).
    --hi: the height the picture is drawn at (object-fit: cover), for placing things on it */
 .picture-art { position: absolute; inset: 0; --hi: max(100cqh, 100cqw / var(--pic-aspect)); }
-
-/* ---- the card's text is written in, line by line ----
-   Each line of the picture's text (image.lines in wedding.ts, % of the picture) is covered by
-   the card's own paper colour, placed with the same cover/contain maths as .picture-actions.
-   Once the text is on screen (ScrollFx: data-read) each cover is wiped away left to right, so
-   the line appears as if written. Without JavaScript or with reduced motion: no covers at all. */
-.picture-line { display: none; }
-html[data-fx-ready] .picture-line {
-  --wi: calc(var(--hi) * var(--pic-aspect));
-  display: block; position: absolute; pointer-events: none;
-  top: calc((100cqh - var(--hi)) * .45 + var(--hi) * var(--t));
-  height: calc(var(--hi) * (var(--b) - var(--t)));
-  left: calc((100cqw - var(--wi)) * .5 + var(--wi) * var(--l));
-  width: calc(var(--wi) * (var(--r) - var(--l)));
-  background: var(--paper);
-  /* a soft-edged wipe: the mask slides from opaque to clear */
-  -webkit-mask: linear-gradient(90deg, transparent 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
-          mask: linear-gradient(90deg, transparent 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
-}
-html[data-fx-ready] .card-picture[data-read] .picture-line {
-  animation: line-write 1.15s cubic-bezier(.45, .05, .3, 1) calc(.1s + var(--i) * .3s) forwards;
-}
-@keyframes line-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 
 /* ---- wording written over a picture without words (image.copy in wedding.ts) ----
    .picture-text is laid exactly over the picture as drawn (same cover/contain maths as the
@@ -353,8 +146,8 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-fx-ready] .card-picture:not([data-read]) .pt-line { opacity: 0; }
-  /* a rise and fade only (no blur): over the playing video a blurred line has to be redrawn on
-     every frame, which made the card stutter as it arrived */
+  /* a rise and fade only (no blur): over the card's moving parts a blurred line has to be
+     redrawn on every frame, which made the card stutter as it arrived */
   html[data-fx-ready] .card-picture[data-read] .pt-line {
     animation: pt-rise 1s cubic-bezier(.22, .76, .25, 1) calc(.15s + var(--i) * .16s) both;
   }
@@ -363,7 +156,7 @@ html[data-fx-ready] .card-picture[data-read] .picture-line {
 
 /* ---- a band of warm light sweeps across the card: once when written, again on hover ---- */
 /* The band slides across (a transform, so nothing is repainted) and is hidden between passes:
-   a blended layer left lying over the playing video would cost the GPU on every frame. */
+   a blended layer left lying over the card's moving parts would cost the GPU on every frame. */
 .picture-sheen {
   position: absolute; inset: 0; pointer-events: none; visibility: hidden; mix-blend-mode: soft-light;
   background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 214, .95) 50%, transparent 62%);
@@ -384,12 +177,11 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
   .picture-art::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
     background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), rgba(255, 248, 228, .7), transparent 42%);
-    /* hidden once faded out, so no blended layer lies over the playing video */
+    /* hidden once faded out, so no blended layer lies over the card's moving parts */
     visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s;
   }
   .picture-frame:hover .picture-art::after { opacity: 1; visibility: visible; transition: opacity .6s ease; }
   html[data-fx-ready] .card-picture .picture-frame:hover .picture-sheen { animation: sheen-hover 1.5s ease-in-out; }
-  .picture-frame:hover .picture-glow { filter: brightness(1.35); }
 }
 
 /* ---- the buttons: lift, and a glint runs across on hover ---- */
@@ -408,165 +200,9 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
 }
 .picture-actions .btn:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
 
-/* ================= card scenes (components/CardScene.tsx) =================
-   The painting at the foot of the card (image.scene in wedding.ts) becomes a layer of its own,
-   placed exactly over the picture. The picture underneath is cut off just below the paper, so
-   the painting can bleed in like watercolour (data-paint), and it drifts a little against the
-   text as the page scrolls (--p from ScrollFx). Only with ScrollFx running (data-fx-ready):
-   otherwise the picture shows as painted. Looping details pause off screen (data-idle). */
-.picture-scene { display: none; }
-html[data-fx-ready] .picture-scene {
-  --wi: calc(var(--hi) * var(--pic-aspect));
-  display: block; position: absolute; pointer-events: none; overflow: clip;
-  width: var(--wi); height: var(--hi);
-  left: calc((100cqw - var(--wi)) * .5); top: calc((100cqh - var(--hi)) * .45);
-}
-/* blank paper (not the blurred backdrop) where the painting has yet to bleed in */
-html[data-fx-ready] .has-scene .picture-art { background: var(--pic-bg); }
-/* the picture itself stops a little below where the painting begins */
-html[data-fx-ready] .has-scene .picture-card {
-  clip-path: inset(0 0 calc(100cqh - (100cqh - var(--hi)) * .45 - var(--hi) * (var(--scene-top) + 3) / 100) 0);
-}
-.scene-paint {
-  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--scene-top) * 1%);
-  container-type: size; /* its pieces line up with the picture in cqw / cqh */
-  background: var(--pic) 50% 100% / 100% auto no-repeat;
-  /* drifts against the text: a little low as it enters, a little high as it leaves;
-     scaled from the top so its foot never lifts off the picture's edge */
-  transform-origin: 50% 0;
-  transform: translateY(calc((.5 - var(--p, .5)) * 5%)) scale(1.07);
-  /* two masks: its top edge fades into the paper; the second rises from the foot to paint it in */
-  -webkit-mask: linear-gradient(transparent, #000 8%), linear-gradient(to top, #000 45%, transparent 55%) 0 0 / 100% 300% no-repeat;
-  -webkit-mask-composite: source-in;
-          mask: linear-gradient(transparent, #000 8%), linear-gradient(to top, #000 45%, transparent 55%) 0 0 / 100% 300% no-repeat;
-          mask-composite: intersect;
-}
-html[data-fx-ready] .has-scene:not([data-idle]) .scene-paint { will-change: transform; }
-html[data-fx-ready] .has-scene[data-paint] .scene-paint { animation: paint-bleed 2.6s cubic-bezier(.35, .1, .25, 1) forwards; }
-@keyframes paint-bleed { to { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
-
-/* ---- pieces of the painting that move: water that flows, flowers that sway ----
-   A copy of that part of the picture, exactly over it (the layer's background is the picture
-   drawn 100cqw wide and sitting on the layer's foot; --x and --ty are the piece's place in it),
-   run through the card's own SVG filter (CardScene.tsx). Off screen the filter is dropped. */
-.sc-filters { position: absolute; width: 0; height: 0; }
-.sc-copy {
-  position: absolute;
-  background: var(--pic) no-repeat;
-  background-size: 100cqw auto;
-  background-position: calc(var(--x) * -1cqw) calc(100cqh - 100cqw / var(--pic-aspect) - var(--ty) * 1cqh);
-}
-.sc-copy.sc-own { background-size: 100% 100%; background-position: 0 0; } /* a picture of just this area */
-/* swaying flowers: soft edges, so the bending copy melts into the painting around it */
-.sc-sway {
-  -webkit-mask: linear-gradient(to right, #000 72%, transparent), linear-gradient(transparent, #000 14%, #000 82%, transparent);
-  -webkit-mask-composite: source-in;
-          mask: linear-gradient(to right, #000 72%, transparent), linear-gradient(transparent, #000 14%, #000 82%, transparent);
-          mask-composite: intersect;
-}
-[data-idle] .sc-copy { filter: none !important; }
-/* While the page is moving (data-scrolling, from ScrollFx) the costly parts hold still: the
-   filters are dropped and the loops pause, so the cards glide instead of stuttering. They pick
-   up again a fifth of a second after the page stops. (Only set when a card has such parts: the
-   flag sits on the page root, and switching it restyles the page twice per swipe.) */
-html[data-scrolling] .sc-copy { filter: none !important; }
-html[data-scrolling] .scene-paint *,
-html[data-scrolling] .picture-glow { animation-play-state: paused !important; }
-
-/* ---- boats lifted out of the painting: they float along and rock on the swell ---- */
-.sc-boat {
-  position: absolute; background: no-repeat 0 0 / 100% 100%;
-  animation: boat-drift var(--dur) ease-in-out calc(var(--i) * -7s) infinite alternate,
-             boat-bob 3.4s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
-}
-@keyframes boat-drift { from { translate: 0 0; } to { translate: calc(var(--drift) * 1cqw) 0; } }
-@keyframes boat-bob { from { transform: translateY(0) rotate(-.7deg); } to { transform: translateY(-7%) rotate(.7deg); } }
-
-/* water: two sets of fine horizontal glints sliding at different speeds shimmer like ripples */
-.sc-water {
-  position: absolute; mix-blend-mode: soft-light;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 6px, rgba(255, 255, 255, .8) 7px, transparent 9px 15px),
-    repeating-linear-gradient(180deg, transparent 0 10px, rgba(255, 248, 215, .65) 11px, transparent 13px 21px);
-  -webkit-mask: radial-gradient(closest-side, #000 50%, transparent);
-          mask: radial-gradient(closest-side, #000 50%, transparent);
-  animation: water-glint 6s linear infinite, water-breathe 3.2s ease-in-out infinite alternate;
-}
-@keyframes water-glint { to { background-position: 0 45px, 0 -63px; } }
-@keyframes water-breathe { from { opacity: .55; } to { opacity: 1; } }
-
-/* lights: fairy bulbs blink, lamps breathe, fire flickers */
-.sc-light { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; }
-.sc-k-light {
-  background: radial-gradient(circle, rgba(255, 247, 205, 1) 0 9%, rgba(255, 206, 110, .6) 24%, transparent 62%);
-  animation: sc-blink 1.7s ease-in-out calc(var(--i) * -.53s) infinite alternate;
-}
-.sc-k-lamp {
-  background: radial-gradient(circle, rgba(255, 222, 150, .6) 0 14%, rgba(255, 168, 80, .26) 40%, transparent 68%);
-  animation: sc-breathe 3.4s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
-}
-.sc-k-fire {
-  background: radial-gradient(circle, rgba(255, 216, 120, .8) 0 12%, rgba(255, 140, 40, .38) 34%, transparent 66%);
-  animation: sc-flicker .85s ease-in-out infinite alternate;
-}
-@keyframes sc-blink { from { opacity: .2; scale: .65; } to { opacity: 1; scale: 1.1; } }
-@keyframes sc-breathe { from { opacity: .55; scale: .92; } to { opacity: 1; scale: 1.06; } }
-@keyframes sc-flicker {
-  0% { opacity: .7; scale: .94; } 35% { opacity: 1; scale: 1.06; }
-  60% { opacity: .78; scale: .98; } 100% { opacity: .95; scale: 1.03; }
-}
-
-/* things that rise: champagne bubbles, havan embers, steam off the tea */
-.sc-rise { position: absolute; container-type: size; }
-.sc-rise i {
-  position: absolute; bottom: 0; display: block; border-radius: 50%; opacity: 0;
-  animation: sc-rise var(--dur) linear var(--dl) infinite;
-}
-@keyframes sc-rise {
-  0% { opacity: 0; translate: 0 0; }
-  15% { opacity: .9; }
-  80% { opacity: .8; }
-  100% { opacity: 0; translate: calc(var(--sway) * 1cqw) -100cqh; }
-}
-.sc-k-bubbles i {
-  width: clamp(2px, 7cqh, 5px); aspect-ratio: 1;
-  background: radial-gradient(circle at 35% 35%, #fff, rgba(255, 255, 255, .45) 60%, transparent 72%);
-}
-.sc-k-embers i {
-  width: clamp(2px, 3cqh, 4px); aspect-ratio: 1; background: #ffd27a;
-  box-shadow: 0 0 4px 1px rgba(255, 140, 40, .8);
-}
-.sc-k-steam i {
-  width: 70cqw; height: 45cqh; margin-left: -35cqw;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .6), transparent);
-  animation-name: sc-steam; animation-timing-function: ease-out;
-}
-@keyframes sc-steam {
-  0% { opacity: 0; translate: 0 10cqh; scale: .5; }
-  30% { opacity: .75; }
-  100% { opacity: 0; translate: calc(var(--sway) * 2cqw) -60cqh; scale: 1.5; }
-}
-
-/* petals drifting down across the painting, turning as they fall */
-.sc-petals { position: absolute; inset: 0; container-type: size; }
-.sc-petals i {
-  position: absolute; top: 0; display: block;
-  width: calc(2.4cqw * var(--sz)); aspect-ratio: 1 / .7; border-radius: 80% 0 80% 0;
-  background: radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--petal) 50%, white), var(--petal) 70%);
-  opacity: 0;
-  animation: sc-petal var(--dur) linear var(--dl) infinite;
-}
-@keyframes sc-petal {
-  0% { opacity: 0; translate: 0 -4cqh; rotate: 0deg; }
-  10% { opacity: .9; }
-  50% { translate: calc(var(--dx) * .5cqw + 3cqw) 48cqh; rotate: 210deg; }
-  85% { opacity: .85; }
-  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) 100cqh; rotate: 420deg; }
-}
-
 /* ================= card life (components/CardLife.tsx) =================
-   Small movements laid exactly over the picture as drawn (the same cover/contain maths as the
-   painting layer above): image.life in wedding.ts, its pictures from scripts/card-life.cjs.
+   Small movements laid exactly over the picture as drawn (the same cover/contain maths as
+   .picture-text above): image.life in wedding.ts, its pictures from scripts/card-life.cjs.
    Positions are in % of the picture; inside, 1cqw is 1% of its width and 1cqh of its height.
    Only transform and opacity move, so it all runs on the compositor. Off screen (data-idle) it
    holds still; with reduced motion the lanterns and trees hang still and the rest is not shown. */
@@ -664,87 +300,12 @@ html[data-scrolling] .picture-glow { animation-play-state: paused !important; }
   .lf-star, .lf-smoke, .lf-petals { display: none !important; }
 }
 
-/* Screens narrower than the card's shape: fit to width so no text is cut; the blur fills the thin bands. */
+/* Screens narrower than the card's shape: fit to width so no text is cut; the card's own paper
+   colour (--pic-bg) fills the thin bands. */
 @container picture (max-aspect-ratio: 0.46) {
   .picture-card { object-fit: contain; }
   .picture-actions, .picture-art { --hi: min(100cqh, 100cqw / var(--pic-aspect)); }
 }
 
-/* ---------------- Seams: no hard cuts between pages ----------------
-   Every event page fades in from the sky at its top and back out at its bottom.
-   Between pages sits a hanging painting (.seam, components/Seam.tsx) that spills over
-   both faded edges, so one scene flows into the next like one long painted scroll. */
-.scene.card {
-  --seam: 12svh;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--seam), #000 calc(100% - var(--seam)), transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 var(--seam), #000 calc(100% - var(--seam)), transparent);
-}
-/* Finished card pictures run straight into one another, no sky between: each card overlaps the
-   one before by --blend and fades its top in over it, so one painting dissolves into the next
-   paper. Only the first card fades in from the sky, and only the last fades back out to it. */
 /* Ivory theme: the framed cards lie on the page itself, so no fades or overlaps between them. */
-.scene.card-picture { -webkit-mask-image: none; mask-image: none; overflow: visible; }
-
-/* ================= Entrances: each page comes alive as it scrolls into view =================
-   ScrollFx adds data-inview to a page once it is well on screen. Without it (reduced motion,
-   no JavaScript) every page simply shows its finished state. */
-
-/* 7 · Date, time and venue arrive one after another (components/Reveal.tsx staggers the
-   three columns) and each icon draws itself in */
-html[data-reveal-ready] .card-info > div dt svg * {
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.3s cubic-bezier(.45, 0, .2, 1) calc(var(--reveal-delay, 0ms) + .25s);
-}
-html[data-reveal-ready] .card-info > div[data-shown] dt svg * { stroke-dashoffset: 0; }
-
-/* 6 · Cocktail: the two spotlights swing in from the wings, then keep sweeping the stage */
-.card-sangeet .beam { transform-box: view-box; }
-.card-sangeet .beam-l { transform-origin: 8px 0; }
-.card-sangeet .beam-r { transform-origin: 92px 0; }
-html[data-fx-ready] .card-sangeet .beam { opacity: 0; transition: opacity 1s ease; }
-html[data-fx-ready] .card-sangeet .beam-l { rotate: 28deg; }
-html[data-fx-ready] .card-sangeet .beam-r { rotate: -28deg; }
-html[data-fx-ready] .card-sangeet[data-inview] .beam { opacity: 1; }
-html[data-fx-ready] .card-sangeet[data-inview] .beam-l { animation: beam-in-l 1.6s cubic-bezier(.3, 1.3, .5, 1) forwards, beam-sweep-l 7s ease-in-out 1.6s infinite alternate; }
-html[data-fx-ready] .card-sangeet[data-inview] .beam-r { animation: beam-in-r 1.6s cubic-bezier(.3, 1.3, .5, 1) .25s forwards, beam-sweep-r 8s ease-in-out 1.85s infinite alternate; }
-@keyframes beam-in-l { from { rotate: 28deg; } to { rotate: 0deg; } }
-@keyframes beam-in-r { from { rotate: -28deg; } to { rotate: 0deg; } }
-@keyframes beam-sweep-l { from { rotate: 0deg; } to { rotate: -9deg; } }
-@keyframes beam-sweep-r { from { rotate: 0deg; } to { rotate: 9deg; } }
-
-/* 6 · Haldi: the sun rays brighten in and turn slowly, like a warm morning */
-html[data-fx-ready] .card-haldi { --ray-a: 0; transition: --ray-a 2.2s ease .2s; }
-html[data-fx-ready] .card-haldi[data-inview] { --ray-a: .28; animation: rays-turn 140s linear infinite; }
-@keyframes rays-turn { to { --rays: 360deg; } }
-
-/* 6 · Wedding: the havan fire catches and glows */
-.w-altar .flame { transform-box: view-box; }
-html[data-fx-ready] .card-wedding .w-altar .flame { scale: 0; transition: scale 1.1s cubic-bezier(.3, 1.5, .5, 1) .5s; }
-html[data-fx-ready] .card-wedding .w-altar .flame.f2 { transition-delay: .8s; }
-html[data-fx-ready] .card-wedding[data-inview] .w-altar .flame { scale: 1; }
-.card-wedding[data-inview] .w-altar,
-html:not([data-fx-ready]) .card-wedding .w-altar { animation: havan-glow 2.4s ease-in-out 1.2s infinite alternate; }
-@keyframes havan-glow {
-  from { filter: drop-shadow(0 0 6px rgba(255, 150, 50, .35)); }
-  to { filter: drop-shadow(0 0 18px rgba(255, 150, 50, .75)); }
-}
-
-/* 6 · Mehendi: the lanterns in the picture glow up, then breathe softly */
-.picture-glow {
-  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1;
-  translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(255, 214, 130, .55) 0 18%, rgba(255, 160, 60, .22) 42%, transparent 70%);
-  opacity: .8;
-}
-html[data-fx-ready] .card-picture .picture-glow { opacity: 0; }
-html[data-fx-ready] .card-picture[data-inview] .picture-glow {
-  animation:
-    lantern-on 1.2s ease-out calc(.4s + var(--i) * .3s) forwards,
-    lantern-breathe 3.2s ease-in-out calc(1.6s + var(--i) * .3s) infinite alternate;
-}
-@keyframes lantern-on { 0% { opacity: 0; scale: .5; } 60% { opacity: 1; scale: 1.15; } 100% { opacity: .85; scale: 1; } }
-@keyframes lantern-breathe { from { opacity: .85; scale: 1; } to { opacity: .55; scale: .92; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .card-haldi, .card-wedding .w-altar, .picture-glow { animation: none !important; }
-}
+.scene.card-picture { overflow: visible; }

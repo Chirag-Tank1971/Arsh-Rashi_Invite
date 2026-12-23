@@ -32,7 +32,7 @@ export default function SmoothScroll() {
     }
 
     function onWheel(e: WheelEvent) {
-      if (e.ctrlKey || !root.hasAttribute("data-opened")) return; // pinch-zoom; doors still shut
+      if (e.ctrlKey || !root.hasAttribute("data-opened")) return; // pinch-zoom; not open yet
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // sideways: e.g. the photo strip
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest("textarea, select, [data-native-scroll]")) return;

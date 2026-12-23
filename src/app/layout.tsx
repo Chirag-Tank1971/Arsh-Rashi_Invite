@@ -46,7 +46,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-opened: the invitation is open from the start (no gate to tap through first), so the
-    // page scrolls and the pieces waiting for it (the thread, the arch, smooth scrolling) are on
+    // page scrolls and the pieces waiting for it (smooth scrolling) are on
     <html lang="en" data-opened="" className={`${deva.variable} ${heading.variable} ${lora.variable} ${georgia.variable} ${abhaya.variable}`}>
       <body>{children}</body>
     </html>

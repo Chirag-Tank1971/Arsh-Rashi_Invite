@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { on } from "@/lib/invite";
 import { setSfxMuted } from "@/lib/sfx";
 
-/** How loud the song sits under the door, scroll and bell sounds. */
+/** How loud the song sits under the bell sound. */
 const VOLUME = 0.75;
 
 /**

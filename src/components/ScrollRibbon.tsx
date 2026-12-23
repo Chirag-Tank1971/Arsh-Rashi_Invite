@@ -160,7 +160,7 @@ export default function ScrollRibbon() {
     const track = button.current?.closest<HTMLElement>(".hero-scroll");
     if (!track) return;
     let el = track.nextElementSibling;
-    while (el && el.tagName !== "SECTION") el = el.nextElementSibling; // (past the seams)
+    while (el && el.tagName !== "SECTION") el = el.nextElementSibling;
     const box = (el ?? track).getBoundingClientRect();
     const to = window.scrollY + (el ? box.top : box.bottom); // (no section after it: its end)
     if (prefersReducedMotion()) window.scrollTo({ top: to, behavior: "instant" });

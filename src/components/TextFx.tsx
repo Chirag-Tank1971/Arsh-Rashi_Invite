@@ -18,26 +18,3 @@ export function Words({ text, start = 0 }: { text: string; start?: number }) {
     ),
   );
 }
-
-/** Lines of words, counted on from line to line so the whole block plays as one sentence. */
-export function LinesOfWords({ lines }: { lines: string[] }) {
-  let n = 0;
-  return lines.map((line, i) => {
-    const start = n;
-    n += line.split(/\s+/).filter(Boolean).length;
-    return (
-      <span key={i} className="fx-line">
-        <Words text={line} start={start} />
-      </span>
-    );
-  });
-}
-
-/** Lines that are written in, left to right, like wet ink (\n separates the lines). */
-export function InkLines({ text }: { text: string }) {
-  return text.split("\n").map((line, i) => (
-    <span key={i} className="fx-ink" style={{ "--i": i } as React.CSSProperties}>
-      {line}
-    </span>
-  ));
-}

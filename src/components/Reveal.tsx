@@ -3,23 +3,15 @@
 import { useEffect } from "react";
 import { prefersReducedMotion } from "@/lib/invite";
 
-/** What emerges on scroll. The hero is left out: its names have their own ink animation. */
+/** What emerges on scroll. The hero scroll is left out: it unrolls with the scrolling itself. */
 const TARGETS = [
-  ".invitation > *",
-  ".countdown-scene > :not(.countdown)",
-  ".countdown-card",
   ".picture-frame",
-  ".card-body > :not(.card-info)",
-  ".card-info > div",
-  ".card .deco",
-  ".card-stage > svg",
   ".picture-actions",
   ".gallery > *",
   ".rsvp > *",
   ".closing > .closing-logo",
   ".closing > .closing-flourish",
   ".closing > p",
-  ".seam-figure",
 ].join(",");
 
 /**

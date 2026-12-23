@@ -1,13 +1,10 @@
 import Image from "next/image";
-import { Fragment } from "react";
 import { wedding as W } from "@/config/wedding";
-import { OmMark, Palace, Toran } from "@/components/Decor";
 import Backdrop from "@/components/Backdrop";
 import EventCard from "@/components/EventCard";
 import Rsvp from "@/components/Rsvp";
 import MusicButton from "@/components/MusicButton";
 import Reveal from "@/components/Reveal";
-import Seam from "@/components/Seam";
 import ScrollFx from "@/components/ScrollFx";
 import HeroScroll from "@/components/HeroScroll";
 import Flourish from "@/components/Flourish";
@@ -26,58 +23,10 @@ export default function Invitation() {
       <Backdrop />
 
       <main>
-        {W.heroCard ? (
-          /* the first screen: the scroll, filling the screen; it unties and unrolls as you scroll */
-          <section className="scene hero hero-scroll" data-sky="dusk">
-            <HeroScroll text={W.heroCard.text} />
-          </section>
-        ) : (
-          <section className="scene hero" data-sky="dusk">
-            <Toran />
-            <OmMark />
-            <p className="invocation" lang="sa">
-              {W.invocation}
-            </p>
-            {W.mantra.length > 0 && (
-              <p className="mantra" lang="sa">
-                {W.mantra.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </p>
-            )}
-            <h1 className="names" tabIndex={-1}>
-              <span className="name name-1">{W.first}</span>
-              <span className="joiner">{W.joiner}</span>
-              <span className="name name-2">{W.second}</span>
-            </h1>
-            <p className="scroll-cue" aria-hidden="true">
-              Scroll to begin
-              <span />
-            </p>
-            <Palace id="hero" />
-          </section>
-        )}
-        <Seam art={W.seams.hero} />
-
-        {/* the hosts and parents are written on the scroll; spell them out only without it */}
-        {!W.heroCard && (
-          <section className="scene invitation" data-sky="dusk">
-            <p className="hosts">{W.hosts}</p>
-            <p className="pair script" aria-hidden="true">
-              {W.first}
-              <br />
-              <small>{W.joiner}</small>
-              <br />
-              {W.second}
-            </p>
-            <p className="parents">{W.secondParents}</p>
-          </section>
-        )}
-        <Seam art={W.seams.invitation} />
-
-        <Seam art={W.seams.blessing} />
-
-        <Seam art={W.seams.moon} />
+        {/* the first screen: the scroll, filling the screen; it unties and unrolls as you scroll */}
+        <section className="scene hero hero-scroll" data-sky="dusk">
+          <HeroScroll text={W.heroCard.text} />
+        </section>
 
         {/* the date, kept back until asked: the guest scratches an olive hibiscus away to find it */}
         <section className="scene reveal-date" data-sky="gold">
@@ -85,10 +34,7 @@ export default function Invitation() {
         </section>
 
         {W.events.map((ev, i) => (
-          <Fragment key={ev.name}>
-            <EventCard ev={ev} couple={couple} index={i} />
-            <Seam art={ev.seamAfter} />
-          </Fragment>
+          <EventCard key={ev.name} ev={ev} couple={couple} index={i} />
         ))}
 
         {W.gallery.length > 0 && (
@@ -120,7 +66,6 @@ export default function Invitation() {
             />
           </section>
         )}
-        {W.rsvp.whatsapp && <Seam art={W.seams.rsvp} />}
 
         <section className="scene closing" data-sky="sunset">
           {/* the couple driving away at sunset: its sky fades up into the page, the words sit in it */}
