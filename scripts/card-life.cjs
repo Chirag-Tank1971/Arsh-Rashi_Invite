@@ -3,9 +3,11 @@
 //            and the wall behind them painted in (mehendi-wall.webp), so nothing shows twice
 //   haldi:   the trees down each side (haldi-trees-l/r.webp), to sway; each runs a few pixels past
 //            the picture's edge (its edge mirrored), so swaying never bares the picture beneath
+//   haldi:   marigolds and loose petals cut out of the painting (haldi-marigolds.webp), to shower
+//            down from those trees
 //   cocktail: wisps of stage smoke (cocktail-smoke.webp), to roll in round the dancers' feet
 //   cocktail, wedding: where the painted stars are, to twinkle (printed, for wedding.ts)
-// Usage: node scripts/card-life.cjs public/events/life [mehendi|haldi|smoke|stars]
+// Usage: node scripts/card-life.cjs public/events/life [mehendi|haldi|marigolds|smoke|stars]
 // It prints the values for wedding.ts.
 const sharp = require("sharp");
 const path = require("path");
@@ -174,6 +176,60 @@ async function haldi() {
   ], null, 1));
 }
 
+// ---------------- haldi: marigolds to shower from the trees ----------------
+// Flowers and loose petals lying on the floor and floating in the pool, each [x, y, r] in px on
+// the 738 × 1600 picture: whole flowers first (yellow, then the deep orange), then the petals.
+// They are cut from the lossless original by colour (a marigold is red and green with next to no
+// blue; the stone, the water and the shadows all have blue), each centred in a square cell of a
+// strip, side by side, at twice the size.
+const MARIGOLDS = {
+  src: path.join(__dirname, "../assets-source/cards-with-names/Haldi-couple.png"),
+  flowers: [[45, 1414, 19], [104, 1525, 16], [137, 1544, 15], [182, 1385, 19], [76, 1432, 12]],
+  petals: [[213, 1515, 10], [195, 1564, 11], [175, 1497, 10], [156, 1417, 9]],
+  cell: 48, scale: 2,
+};
+async function marigolds() {
+  const { src, flowers, petals, cell, scale } = MARIGOLDS;
+  const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width;
+  const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const all = [...flowers, ...petals], N = all.length;
+  const strip = Buffer.alloc(cell * N * cell * 4);
+  for (const [n, [cx, cy, r]] of all.entries()) {
+    const h = cell / 2;
+    const A = new Float32Array(cell * cell), C = new Float32Array(cell * cell * 3);
+    for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {
+      const sx = cx - h + x, sy = cy - h + y, i = (sy * W + sx) * 3, k = y * cell + x;
+      // warm (red over blue) is the flower; nothing past its own circle (not its neighbours)
+      A[k] = ss(70, 140, data[i] - data[i + 2]) * ss(r + 4, r - 1, Math.hypot(x + 0.5 - h, y + 0.5 - h));
+      C[k * 3] = data[i]; C[k * 3 + 1] = data[i + 1]; C[k * 3 + 2] = data[i + 2];
+    }
+    for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {
+      const k = y * cell + x, d = (y * cell * N + n * cell + x) * 4;
+      let [rr, g, b] = [C[k * 3], C[k * 3 + 1], C[k * 3 + 2]];
+      // a part-clear edge pixel holds some of the stone or water behind: it takes the colour of
+      // the flower next to it instead, so no pale or blue rim shows once it is off the painting
+      if (A[k] > 0 && A[k] < 0.9) {
+        let s = [0, 0, 0], m = 0;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx, yy = y + dy, kk = yy * cell + xx;
+          if (xx < 0 || yy < 0 || xx >= cell || yy >= cell || A[kk] < 0.9) continue;
+          s[0] += C[kk * 3]; s[1] += C[kk * 3 + 1]; s[2] += C[kk * 3 + 2]; m++;
+        }
+        if (m) [rr, g, b] = [s[0] / m, s[1] / m, s[2] / m];
+      }
+      strip[d] = Math.round(rr); strip[d + 1] = Math.round(g); strip[d + 2] = Math.round(b);
+      strip[d + 3] = Math.round(A[k] * 255);
+    }
+  }
+  await sharp(strip, { raw: { width: cell * N, height: cell, channels: 4 } })
+    .resize(cell * N * scale, cell * scale, { kernel: "lanczos3" })
+    .webp({ quality: 90, alphaQuality: 95, effort: 6 }).toFile(path.join(OUT, "haldi-marigolds.webp"));
+  console.log("haldi marigolds", JSON.stringify({
+    src: "/events/life/haldi-marigolds.webp", flowers: flowers.length, petals: petals.length, size: pct(cell, W),
+  }));
+}
+
 // ---------------- cocktail: the stage smoke ----------------
 // Three wisps of low smoke, one under another (cocktail-smoke.webp): soft white, thick at the
 // foot and torn into wisps at the top by warped noise, clear at every edge
@@ -246,10 +302,11 @@ async function stars(file, box, avoid, max) {
 }
 
 (async () => {
-  const only = process.argv[3]; // (one part alone: mehendi, haldi, smoke or stars)
+  const only = process.argv[3]; // (one part alone: mehendi, haldi, marigolds, smoke or stars)
   const run = (part) => !only || only === part;
   if (run("mehendi")) await mehendi();
   if (run("haldi")) await haldi();
+  if (run("marigolds")) await marigolds();
   if (run("smoke")) await smoke();
   if (run("stars")) {
     // (not the chandeliers' crystals)

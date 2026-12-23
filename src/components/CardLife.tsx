@@ -3,7 +3,8 @@ import type { CardLife as Life } from "@/config/wedding";
 /*
  * Small movements laid exactly over a card picture (image.life in wedding.ts): lanterns lifted
  * out of it swinging on their chains (over the wall they hid, painted in), trees swaying, the
- * painted stars twinkling, smoke rolling in low from the sides, petals drifting down. Plain
+ * painted stars twinkling, smoke rolling in low from the sides, petals drifting down, marigolds
+ * showering from the trees. Plain
  * pictures and CSS, each moving only by transform and opacity, so they cost the page next to
  * nothing; they hold still off screen and with reduced motion. See "card life" in event-cards.css.
  */
@@ -52,6 +53,38 @@ const SMOKE: [number, number, number, number, number, number][] = [
   [2, 52, 12, -4, 12, 36],
   [0, 58, 2, -8, 12, 26],
 ];
+
+// marigolds, from each tree: this many whole flowers, which drop and tumble, and loose petals,
+// which flutter down slower. Each gets its drawing, where in the tree it sets off, its time and
+// start, how far in it drifts (% of the width), its turns, size, how flat it looks edge on and
+// how often it turns over, its swing from side to side (petals) and how far it falls.
+const MG_FLOWERS = 9;
+const MG_PETALS = 7;
+function marigoldDrops(m: NonNullable<Life["marigolds"]>) {
+  return m.from.flatMap(([ax, ay, aw, ah], tree) => {
+    const dir = ax + aw / 2 < 50 ? 1 : -1; // in toward the middle
+    return Array.from({ length: MG_FLOWERS + MG_PETALS }, (_, j) => {
+      const petal = j >= MG_FLOWERS;
+      const k = j + tree * 7; // (each tree out of step with the other)
+      const dur = petal ? 10 + step(k, 0.7548777) * 4 : 6.5 + step(k, 0.7548777) * 3;
+      return {
+        petal,
+        v: petal ? m.flowers + (k % m.petals) : k % m.flowers,
+        x: r2(ax + step(k + 1, 0.618034) * aw),
+        y: r2(ay + step(k, 0.4142136) * ah),
+        dur: r2(dur),
+        dl: r2(-step(k, 0.5698403) * dur),
+        dx: r2(dir * (petal ? 5 + step(k, 0.2852) * 10 : 2 + step(k, 0.2852) * 8)),
+        turn: r2((k % 2 ? 1 : -1) * (petal ? 0.6 + step(k, 0.324718) * 0.8 : 0.4 + step(k, 0.324718) * 1.1)),
+        sz: r2((petal ? 0.9 : 0.8) + step(k, 0.1716) * 0.4),
+        squash: r2(0.35 + step(k, 0.4656) * 0.45),
+        flip: r2((petal ? 0.6 : 0.9) + step(k, 0.2207) * 0.9),
+        sw: r2(2 + step(k, 0.3819) * 2.5),
+        fall: r2(m.fall * (0.85 + step(k, 0.555) * 0.3)),
+      };
+    });
+  });
+}
 
 const box = ([x, y, w, h]: Area) => ({ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
 
@@ -132,6 +165,28 @@ export default function CardLife({ life }: { life: Life }) {
         <span className="lf-petals" style={{ "--petal": life.petals } as Vars}>
           {PETALS.map(([x, dur, dl, dx, size], k) => (
             <i key={k} style={{ left: `${x}%`, "--dur": `${dur}s`, "--dl": `${dl}s`, "--dx": dx, "--sz": size } as Vars} />
+          ))}
+        </span>
+      )}
+
+      {life.marigolds && (
+        <span
+          className="lf-marigolds"
+          style={{
+            "--mg": `url(${life.marigolds.src})`, "--n": life.marigolds.flowers + life.marigolds.petals,
+            "--size": life.marigolds.size,
+          } as Vars}
+        >
+          {marigoldDrops(life.marigolds).map((d, k) => (
+            <i
+              key={k}
+              className={d.petal ? "lf-mg-petal" : "lf-mg-flower"}
+              style={{
+                left: `${d.x}%`, top: `${d.y}%`, "--v": d.v, "--dur": `${d.dur}s`, "--dl": `${d.dl}s`,
+                "--dx": d.dx, "--turn": d.turn, "--sz": d.sz, "--squash": d.squash, "--flip": `${d.flip}s`,
+                "--sw": d.sw, "--fall": d.fall,
+              } as Vars}
+            />
           ))}
         </span>
       )}

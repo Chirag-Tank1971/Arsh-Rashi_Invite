@@ -109,18 +109,22 @@
 /* the day: a large script numeral, "th" small at its top right */
 .pt-day {
   display: flex; align-items: flex-start; justify-content: center; padding-inline: .1em;
-  font: 400 13.5em / 1 "Candlescript", var(--font-heading), cursive;
+  font: 400 13.5em / 1 var(--script);
 }
 .pt-ord { font-size: .36em; line-height: 1; margin: .02em 0 0 .3em; }
-/* event name: calligraphy script (Candlescript if installed, else the Pinyon Script stand-in) */
+/* event name: the calligraphy script (Great Vibes), in bold: the script comes in one weight only,
+   so its strokes are thickened with an outline in the same ink (the same on every browser,
+   unlike a made-up bold); a little more room between its words than its own narrow space */
 .pt-title {
-  font-family: "Candlescript", var(--font-heading), cursive;
-  font-size: 8em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
+  font-family: var(--script);
+  font-size: 9.5em; font-weight: 400; line-height: 1.12; letter-spacing: 0; text-transform: none;
+  word-spacing: .1em;
+  -webkit-text-stroke: .04em currentColor;
   padding-inline: .15em; text-wrap: balance; /* a long name breaks into two even lines */
 }
-/* the line under the function's name: Lora italic, small, on as many lines as it needs */
+/* the line under the function's name: Lora italic, on as many lines as it needs */
 .pt-tagline {
-  font: italic 400 3.3em / 1.35 var(--font-lora), Georgia, serif;
+  font: italic 400 4.2em / 1.35 var(--font-lora), Georgia, serif;
   margin-top: .35em; text-wrap: balance;
 }
 /* the month, the time and the venue: Lora capitals */
@@ -295,9 +299,45 @@ html[data-fx-ready] .card-picture[data-read] .picture-sheen { animation: sheen-p
   100% { opacity: 0; translate: calc(var(--dx) * 1cqw) 100cqh; rotate: 480deg; }
 }
 
+/* marigolds showering from the trees: flowers and loose petals cut from the painting (one strip,
+   --v picks the drawing) set off from the tree tops and fall in toward the middle. The flowers
+   are heavy: they hang a moment, then drop faster and faster, tumbling. The petals flutter down
+   from side to side. Now and then each turns over (lf-mg-flip: squashed across, as if edge on). */
+.lf-marigolds { inset: 0; }
+.lf-marigolds i {
+  position: absolute; display: block; opacity: 0;
+  width: calc(var(--size) * var(--sz) * 1cqw); aspect-ratio: 1;
+  margin: calc(var(--size) * var(--sz) * -.5cqw); /* centred on its place */
+  background: var(--mg) no-repeat calc(var(--v) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100%;
+}
+.lf-marigolds .lf-mg-flower {
+  animation: lf-mg-drop var(--dur) cubic-bezier(.45, 0, .8, .8) var(--dl) infinite,
+             lf-mg-flip var(--flip) ease-in-out var(--dl) infinite alternate;
+}
+.lf-marigolds .lf-mg-petal {
+  animation: lf-mg-flutter var(--dur) ease-in-out var(--dl) infinite,
+             lf-mg-flip var(--flip) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes lf-mg-drop {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  6% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) calc(var(--fall) * 1cqh); rotate: calc(var(--turn) * 1turn); }
+}
+@keyframes lf-mg-flutter {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  8% { opacity: .95; }
+  25% { translate: calc(var(--dx) * .25cqw + var(--sw) * 1cqw) calc(var(--fall) * .2cqh); }
+  50% { translate: calc(var(--dx) * .5cqw - var(--sw) * 1cqw) calc(var(--fall) * .47cqh); }
+  75% { translate: calc(var(--dx) * .75cqw + var(--sw) * 1cqw) calc(var(--fall) * .74cqh); }
+  85% { opacity: .9; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) calc(var(--fall) * 1cqh); rotate: calc(var(--turn) * 1turn); }
+}
+@keyframes lf-mg-flip { to { scale: var(--squash) 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   .picture-life * { animation: none !important; }
-  .lf-star, .lf-smoke, .lf-petals { display: none !important; }
+  .lf-star, .lf-smoke, .lf-petals, .lf-marigolds { display: none !important; }
 }
 
 /* Screens narrower than the card's shape: fit to width so no text is cut; the card's own paper

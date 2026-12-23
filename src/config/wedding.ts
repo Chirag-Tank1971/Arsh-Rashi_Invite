@@ -73,6 +73,14 @@ export interface CardLife {
   smoke?: { src: string; band: [number, number]; thick?: number };
   /** Petals drifting down over the whole picture, in this colour */
   petals?: string;
+  /** Marigolds showering from trees: flowers and loose petals cut from the picture, side by side
+   *  in one strip (`flowers` whole ones, then `petals` petals; each drawing `size` % of the
+   *  picture's width). They set off from anywhere in a tree's `from` area ([x, y, width, height])
+   *  and fall `fall` % of the picture's height, drifting in toward the middle. */
+  marigolds?: {
+    src: string; flowers: number; petals: number; size: number;
+    from: [number, number, number, number][]; fall: number;
+  };
 }
 
 /** The wording on the hero scroll, top to bottom, shown exactly as written here (capitals
@@ -230,20 +238,26 @@ export const wedding: WeddingConfig = {
         background: "#fdf8ec",
         alt: "Watercolour of the bride and groom in yellow on a sofa beside a pool, friends in orange applying haldi to them, under marigold garlands, white arches and palms.",
         // the pale sky between the garlands and the palms: the date between the garlands' two
-        // hanging strands (they end about 11% down), the buttons well above the couple's heads (56%)
+        // hanging strands (they end about 11% down), the buttons well above the couple's heads (56%).
+        // Wide enough for the title and the line under it on one line each (to the palms' tips)
         copy: {
-          box: [14, 52, 23, 77],
+          box: [14, 52, 20, 80],
           tone: "dark",
           accent: "#8a4f0a",
           scale: 0.86,
-          title: "Turmeric Tales",
+          title: "Turmeric Tradition",
         },
-        // the palms and banana leaves down each side sway a little in a breeze
+        // the palms and banana leaves down each side sway a little in a breeze, and marigolds
+        // shower down from them (from the palm tops and their garlands)
         life: {
           sway: [
             { src: "/events/life/haldi-trees-l.webp", area: [-1.9, 14.38, 27.91, 43.75], amp: 1.36, dur: 4.6 },
             { src: "/events/life/haldi-trees-r.webp", area: [73.98, 14.38, 27.91, 43.75], amp: 1.36, dur: 5.2 },
           ],
+          marigolds: {
+            src: "/events/life/haldi-marigolds.webp", flowers: 5, petals: 4, size: 6.5,
+            from: [[1, 19, 19, 18], [80, 18, 19, 18]], fall: 48,
+          },
         },
       },
     },
@@ -294,7 +308,7 @@ export const wedding: WeddingConfig = {
   },
 
   closing: {
-    from: "SEHGAL’S\nKAPUR’S",
+    from: "Sehgal Family\nKapur Family",
     hashtag: "#RAabta",
   },
 
