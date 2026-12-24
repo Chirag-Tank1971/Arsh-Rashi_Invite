@@ -140,10 +140,12 @@
      Safari before 2025 broke a balanced line at nearly every word (WebKit bug 292563) */
   padding-inline: .15em; text-wrap: pretty;
 }
-/* the line under the function's name: Lora italic, a little bold, on as many lines as it needs */
+/* (Great Vibes' capital A looks like "Cl": Alex Brush's, as in the groom's name on the scroll) */
+.pt-a { font-family: var(--font-groom), var(--script); }
+/* the line under the function's name: Lora italic, on as many lines as it needs */
 .pt-tagline {
-  font: italic 600 4.8em / 1.3 var(--font-lora), Georgia, serif;
-  margin-top: .35em; max-width: 14em; text-wrap: balance; /* (so a long line stays clear of the painting at the sides) */
+  font: italic 400 4.2em / 1.35 var(--font-lora), Georgia, serif;
+  margin-top: .35em; text-wrap: balance;
 }
 /* the month, the time and the venue: Lora capitals */
 .pt-caps {
@@ -153,7 +155,7 @@
 .pt-box .pt-month { margin-top: .35em; font-weight: 700; } /* (the date in bold, the time and venue not) */
 .pt-box .pt-title { margin-top: .5em; }
 .pt-box .pt-gap { margin-top: 1.5em; }        /* before the time, and before the venue */
-.pt-box .pt-time + .pt-time { margin-top: .15em; }
+.pt-box .pt-time { white-space: pre; line-height: 1.3; } /* (a long one may hold a line break) */
 /* the buttons, right after the venue in the same column (not placed by --at) */
 .pt-box .pt-actions {
   position: static; transform: none; pointer-events: auto;

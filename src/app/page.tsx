@@ -74,12 +74,18 @@ export default function Invitation() {
           </div>
           <SkyLanterns />
           {W.logo && (
-            <Image className="closing-logo" src={W.logo} alt={`${couple} monogram, ${W.closing.hashtag}`} width={600} height={600} sizes="16rem" />
+            <Image className="closing-logo" src={W.logo} alt={`${couple} monogram, ${W.closing.hashtag}`} width={600} height={600} sizes="10rem" />
           )}
           <Flourish id="closing" className="closing-flourish" />
           {/* plain words that simply fade in (Reveal.tsx; see "closing" in globals.css) */}
           <p className="display closing-with">With love</p>
           <p className="closing-from">{W.closing.from}</p>
+          {W.closing.rsvp && (
+            <p className="closing-from closing-rsvp">
+              <span>RSVP</span>
+              {W.closing.rsvp}
+            </p>
+          )}
           {W.closing.hashtag && !W.logo && <p className="hashtag">{W.closing.hashtag}</p>}
         </section>
       </main>

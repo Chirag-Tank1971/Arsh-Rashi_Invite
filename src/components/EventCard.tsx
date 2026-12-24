@@ -22,8 +22,11 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
   const dayNum = Number(ev.date.slice(8, 10));
   // its time, or each part of the day's programme with its time
   const times = ev.schedule?.length
-    ? ev.schedule.map(([what, when]) => `${what} · ${when}`)
+    ? ev.schedule.map((part) => part.filter(Boolean).join(" · "))
     : [`${formatTime(ev.start)} onwards`];
+  // the programme's last part is the one at the venue: it stands apart from the parts before it,
+  // right over the venue
+  const atVenue = times.length > 1 ? times.length - 1 : -1;
   // each line of the written wording, in order, for the line-by-line entrance
   let n = 0;
   const line = () => ({ "--i": n++ }) as React.CSSProperties;
@@ -75,12 +78,15 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                 <span className="pt-ord">{ordinal(dayNum)}</span>
               </p>
               <p className="pt-line pt-caps pt-month" style={line()}>{day.monthYear}</p>
-              <h2 className="pt-line pt-title" id={headingId} style={line()}>{copy.title}</h2>
+              <h2 className="pt-line pt-title" id={headingId} style={line()}>
+                {/* a capital A in the script whose A reads as one (.pt-a) */}
+                {copy.title.split(/(A)/).map((s, i) => (s === "A" ? <span key={i} className="pt-a">A</span> : s))}
+              </h2>
               {ev.tagline && <p className="pt-line pt-tagline" style={line()}>{ev.tagline}</p>}
               {times.map((t, i) => (
-                <p key={t} className={`pt-line pt-caps pt-time${i === 0 ? " pt-gap" : ""}`} style={line()}>{t}</p>
+                <p key={t} className={`pt-line pt-caps pt-time${i === 0 || i === atVenue ? " pt-gap" : ""}`} style={line()}>{t}</p>
               ))}
-              <p className="pt-line pt-caps pt-gap" style={line()}>Venue :-</p>
+              <p className={`pt-line pt-caps${atVenue < 0 ? " pt-gap" : ""}`} style={line()}>Venue :-</p>
               <p className="pt-line pt-caps" style={line()}>{ev.venue}</p>
               {ev.address && <p className="pt-line pt-caps" style={line()}>{ev.address}</p>}
               {/* the buttons follow the venue, so the wording and they can never overlap */}

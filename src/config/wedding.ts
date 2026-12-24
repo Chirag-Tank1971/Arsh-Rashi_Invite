@@ -20,8 +20,9 @@ export interface WeddingEvent {
   mapsUrl?: string;
   /** Italic line under the function's name */
   tagline?: string;
-  /** Timings within the day, shown instead of the start time, e.g. ["Pheras", "4:30 PM"] */
-  schedule?: [string, string][];
+  /** Timings within the day, shown instead of the start time, e.g. ["Pheras", "4:30 PM"], with
+   *  its own place if it has one: ["Sehrabandi", "5:00 PM", "Holiday Inn"]. "\n" breaks a long line */
+  schedule?: [what: string, when?: string, where?: string][];
   /**
    * The card: a painted picture without words (in /public) filling the page, the wording written
    * over its blank space. `alt` describes the painting for screen readers.
@@ -98,7 +99,7 @@ export interface ScrollText {
   occasion: string;
   relation: string;
   groom: string;
-  /** under the groom's name: his parents and grandfather. A line still holding a [placeholder] is not shown */
+  /** under the groom's name: his grandparents. A line still holding a [placeholder] is not shown */
   elders: string[];
   joiner: string;
   bride: string;
@@ -123,7 +124,8 @@ export interface WeddingConfig {
     whatsapp: string;
     replyBy: string;
   };
-  closing: { from: string; hashtag: string };
+  /** `from`: the families, a line each; `rsvp`: the name under the gold "RSVP" (empty hides it) */
+  closing: { from: string; rsvp: string; hashtag: string };
   /** File in /public, e.g. "/music.mp3". Empty hides the music button. */
   music: string;
   /** Link-preview image in /public, 1200×630 */
@@ -143,7 +145,7 @@ export const wedding: WeddingConfig = {
       occasion: "WEDDING CEREMONY",
       relation: "of their beloved son",
       groom: "Arsh",
-      elders: ["(LT SMT. KAMLESH MURADIA & LT SH. SUDERSHAN KUMAR MURADIA)"],
+      elders: ["(G/SO LT SMT. KAMLESH MURADIA", "&", "LT SH. SUDERSHAN KUMAR MURADIA)"],
       joiner: "with",
       bride: "Rashi",
       brideParents: "(D/O BHAVNA & ATUL SEHGAL)",
@@ -282,7 +284,11 @@ export const wedding: WeddingConfig = {
       address: "Patiala Zirakpur Highway",
       tagline: "A night full of Starlit skies and endless ties.",
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
-      schedule: [["Reception of Baraat", "8:00 PM"], ["Pheras", "11:30 PM"]],
+      schedule: [
+        ["Sehrabandi", "5:00 PM"],
+        ["Departure of Baraat - 6:30 PM\n(Holiday Inn Chandigarh Zirakpur by IHG)"],
+        ["Jaimala", "9:00 PM"],
+      ],
       image: {
         src: "/events/wedding.webp", // from assets-source/cards-with-names/Wedding.png
         width: 1080,
@@ -290,13 +296,13 @@ export const wedding: WeddingConfig = {
         background: "#0b0f1b",
         alt: "Watercolour of the bride and groom at a red wedding mandap hung with marigold strings under a starry night sky, family around them.",
         // the night sky above the mandap, from just below the blossom, clear of the bells at the side
-        // (wide: the schedule's lines are long). A touch smaller since the line under the title and
-        // the town were added, so the buttons still end above the mandap's dome (about 53% down)
+        // (wide: the schedule's lines are long). Started high and set small to hold the day's four
+        // timings, so the buttons still end above the mandap's dome (about 53% down)
         copy: {
-          box: [10, 45.5, 13, 87],
+          box: [8, 45.5, 13, 87],
           tone: "light",
           accent: "#f0c97a",
-          scale: 0.92,
+          scale: 0.8,
           title: "The Eternal Knot",
         },
         // the stars twinkle, and red petals drift down from above
@@ -319,7 +325,8 @@ export const wedding: WeddingConfig = {
   },
 
   closing: {
-    from: "Sehgal Family\nKapur Family",
+    from: "Muradia Family\nPatyal Family\nRawal Family\nWadhawan Family",
+    rsvp: "Palkin Muradia",
     hashtag: "#RAabta",
   },
 
