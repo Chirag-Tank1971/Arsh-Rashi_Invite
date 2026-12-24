@@ -47,6 +47,8 @@ export interface CardCopy {
   accent: string;
   /** Text size, 1 = normal; smaller for a tight space */
   scale?: number;
+  /** Room between the venue and the buttons, 3.4 if left out; more slides the buttons down */
+  buttonGap?: number;
   /** The function's name, in script. The line under it, the day, month, time (or the schedule)
    *  and the venue are written from the event's own tagline, date, start, schedule, venue and
    *  address. */
@@ -212,7 +214,7 @@ export const wedding: WeddingConfig = {
       venue: "Soho Gardens",
       address: "Panchkula",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=SOHO+Gardens%2C+Sector+32%2C+Panchkula",
-      tagline: "Where Every Clink Creates a Memory & Every Moment Bubbles with Laughter",
+      tagline: "Where every clink creates a memory and every moment bubbles with laughter",
       image: {
         src: "/events/cocktail.webp", // assets-source/cards-with-names/Cocktail-Night.webp
         width: 1080,
@@ -243,7 +245,7 @@ export const wedding: WeddingConfig = {
       venue: "Poolside, Holiday Inn",
       address: "Zirakpur",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Holiday+Inn+by+IHG%2C+Chandigarh+Zirakpur",
-      tagline: "Painting Love in Shades of Sunshine.",
+      tagline: "Painting love in shades of sunshine",
       image: {
         src: "/events/haldi-couple.webp", // from assets-source/cards-with-names/Haldi-couple.png
         width: 738,
@@ -278,16 +280,16 @@ export const wedding: WeddingConfig = {
       name: "Wedding",
       theme: "wedding",
       date: "2027-02-20",
-      start: "20:00",
+      start: "21:00",
       end: "02:00",
       venue: "AKM Resorts",
       address: "Patiala Zirakpur Highway",
-      tagline: "A night full of Starlit skies and endless ties.",
+      tagline: "A night full of starlit skies and endless ties",
       // Optional timings, e.g. [["Baraat", "4:00 PM"], ["Varmala", "7:00 PM"], ["Pheras", "10:00 PM"]]
       schedule: [
-        ["Sehrabandi", "5:00 PM"],
+        ["Sehrabandi - 5:00 PM"],
         ["Departure of Baraat - 6:30 PM\n(Holiday Inn Chandigarh Zirakpur by IHG)"],
-        ["Jaimala", "9:00 PM"],
+        ["Jaimala - 9:00 PM"],
       ],
       image: {
         src: "/events/wedding.webp", // from assets-source/cards-with-names/Wedding.png
@@ -303,6 +305,7 @@ export const wedding: WeddingConfig = {
           tone: "light",
           accent: "#f0c97a",
           scale: 0.8,
+          buttonGap: 7.5,
           title: "The Eternal Knot",
         },
         // the stars twinkle, and red petals drift down from above

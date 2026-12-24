@@ -159,7 +159,7 @@
 /* the buttons, right after the venue in the same column (not placed by --at) */
 .pt-box .pt-actions {
   position: static; transform: none; pointer-events: auto;
-  width: max-content; max-width: 100cqw; margin-top: 3.4em; padding: 0;
+  width: max-content; max-width: 100cqw; margin-top: var(--pt-btn-gap, 3.4em); padding: 0;
   text-shadow: none; /* not the wording's halo */
 }
 /* on a pale picture: a halo of the paper keeps the ink clear of the painting behind */

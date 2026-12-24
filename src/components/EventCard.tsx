@@ -68,6 +68,7 @@ export default function EventCard({ ev, couple, index }: { ev: WeddingEvent; cou
                   top: `${copy.box[0]}%`, bottom: `${100 - copy.box[1]}%`,
                   left: `${copy.box[2]}%`, right: `${100 - copy.box[3]}%`,
                   "--pt-accent": copy.accent, "--pt-scale": copy.scale ?? 1,
+                  ...(copy.buttonGap && { "--pt-btn-gap": `${copy.buttonGap}em` }),
                 } as React.CSSProperties
               }
             >
